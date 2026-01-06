@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.hotel.mapper.StoreMapper">
+    
+    <resultMap type="Store" id="StoreResult">
+        <result property="id"    column="id"    />
+        <result property="groupId"    column="group_id"    />
+        <result property="brandId"    column="brand_id"    />
+        <result property="name"    column="name"    />
+        <result property="code"    column="code"    />
+        <result property="address"    column="address"    />
+        <result property="province"    column="province"    />
+        <result property="email"    column="email"    />
+        <result property="city"    column="city"    />
+        <result property="starLevel"    column="star_level"    />
+        <result property="hotelType"    column="hotel_type"    />
+        <result property="roomCount"    column="room_count"    />
+        <result property="openDate"    column="open_date"    />
+        <result property="status"    column="status"    />
+        <result property="longitude"    column="longitude"    />
+        <result property="latitude"    column="latitude"    />
+        <result property="logoUrl"    column="logo_url"    />
+        <result property="contactPhone"    column="contact_phone"    />
+        <result property="contactPerson"    column="contact_person"    />
+        <result property="customerPhone"    column="customer_phone"    />
+        <result property="description"    column="description"    />
+        <result property="wifiName"    column="wifiName"    />
+        <result property="wifiPWD"    column="wifiPWD"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectStoreVo">
+        select id, group_id, brand_id, name, code, address, province, email, city, star_level, hotel_type, room_count, open_date, status, longitude, latitude, logo_url, contact_phone, contact_person, customer_phone, description, wifiName, wifiPWD, del_flag, create_by, create_time, update_by, update_time, remark from h_store
+    </sql>
+
+    <select id="selectStoreList" parameterType="Store" resultMap="StoreResult">
+        <include refid="selectStoreVo"/>
+        <where>
+            <if test="groupId != null "> and group_id = #{groupId}</if>
+            <if test="brandId != null "> and brand_id = #{brandId}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="province != null  and province != ''"> and province = #{province}</if>
+            <if test="city != null  and city != ''"> and city = #{city}</if>
+            <if test="starLevel != null "> and star_level = #{starLevel}</if>
+            <if test="hotelType != null  and hotelType != ''"> and hotel_type = #{hotelType}</if>
+            <if test="openDate != null "> and open_date = #{openDate}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectStoreById" parameterType="Long" resultMap="StoreResult">
+        <include refid="selectStoreVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertStore" parameterType="Store" useGeneratedKeys="true" keyProperty="id">
+        insert into h_store
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="groupId != null">group_id,</if>
+            <if test="brandId != null">brand_id,</if>
+            <if test="name != null">name,</if>
+            <if test="code != null">code,</if>
+            <if test="address != null">address,</if>
+            <if test="province != null">province,</if>
+            <if test="email != null">email,</if>
+            <if test="city != null">city,</if>
+            <if test="starLevel != null">star_level,</if>
+            <if test="hotelType != null">hotel_type,</if>
+            <if test="roomCount != null">room_count,</if>
+            <if test="openDate != null">open_date,</if>
+            <if test="status != null">status,</if>
+            <if test="longitude != null">longitude,</if>
+            <if test="latitude != null">latitude,</if>
+            <if test="logoUrl != null">logo_url,</if>
+            <if test="contactPhone != null">contact_phone,</if>
+            <if test="contactPerson != null">contact_person,</if>
+            <if test="customerPhone != null">customer_phone,</if>
+            <if test="description != null">description,</if>
+            <if test="wifiName != null">wifiName,</if>
+            <if test="wifiPWD != null">wifiPWD,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="groupId != null">#{groupId},</if>
+            <if test="brandId != null">#{brandId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="code != null">#{code},</if>
+            <if test="address != null">#{address},</if>
+            <if test="province != null">#{province},</if>
+            <if test="email != null">#{email},</if>
+            <if test="city != null">#{city},</if>
+            <if test="starLevel != null">#{starLevel},</if>
+            <if test="hotelType != null">#{hotelType},</if>
+            <if test="roomCount != null">#{roomCount},</if>
+            <if test="openDate != null">#{openDate},</if>
+            <if test="status != null">#{status},</if>
+            <if test="longitude != null">#{longitude},</if>
+            <if test="latitude != null">#{latitude},</if>
+            <if test="logoUrl != null">#{logoUrl},</if>
+            <if test="contactPhone != null">#{contactPhone},</if>
+            <if test="contactPerson != null">#{contactPerson},</if>
+            <if test="customerPhone != null">#{customerPhone},</if>
+            <if test="description != null">#{description},</if>
+            <if test="wifiName != null">#{wifiName},</if>
+            <if test="wifiPWD != null">#{wifiPWD},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateStore" parameterType="Store">
+        update h_store
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="groupId != null">group_id = #{groupId},</if>
+            <if test="brandId != null">brand_id = #{brandId},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="code != null">code = #{code},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="starLevel != null">star_level = #{starLevel},</if>
+            <if test="hotelType != null">hotel_type = #{hotelType},</if>
+            <if test="roomCount != null">room_count = #{roomCount},</if>
+            <if test="openDate != null">open_date = #{openDate},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="logoUrl != null">logo_url = #{logoUrl},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="contactPerson != null">contact_person = #{contactPerson},</if>
+            <if test="customerPhone != null">customer_phone = #{customerPhone},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="wifiName != null">wifiName = #{wifiName},</if>
+            <if test="wifiPWD != null">wifiPWD = #{wifiPWD},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteStoreById" parameterType="Long">
+        delete from h_store where id = #{id}
+    </delete>
+
+    <delete id="deleteStoreByIds" parameterType="String">
+        delete from h_store where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

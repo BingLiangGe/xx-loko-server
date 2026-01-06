@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.hotel.mapper.FloorMapper">
+    
+    <resultMap type="Floor" id="FloorResult">
+        <result property="id"    column="id"    />
+        <result property="buildId"    column="build_id"    />
+        <result property="floorNumber"    column="floor_number"    />
+        <result property="name"    column="name"    />
+        <result property="description"    column="description"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <resultMap id="FloorVOResult" type="com.lkl.hotel.domain.VO.FloorVO">
+        <!-- 楼层字段 -->
+        <id property="id" column="id"/>
+        <result property="buildId" column="build_id"/>
+        <result property="floorNumber" column="floor_number"/>
+        <result property="name" column="name"/>
+        <result property="description" column="description"/>
+
+        <!-- 关联字段 -->
+        <result property="storeId" column="store_id"/>
+        <result property="storeName" column="store_name"/>
+        <result property="buildName" column="build_name"/>
+    </resultMap>
+
+    <sql id="selectFloorVo">
+        select id, build_id, floor_number, name, description, del_flag, create_by, create_time, update_by, update_time, remark from h_floor
+    </sql>
+
+    <sql id="selectFloorWithStoreAndBuild">
+        SELECT
+            f.id,
+            f.build_id,
+            f.floor_number,
+            f.name,
+            f.description,
+            f.del_flag,
+            f.create_by,
+            f.create_time,
+            f.update_by,
+            f.update_time,
+            f.remark,
+
+            b.store_id,
+            s.name AS store_name,
+            b.name AS build_name
+        FROM h_floor f
+                 INNER JOIN h_build b ON f.build_id = b.id
+                 INNER JOIN h_store s ON b.store_id = s.id
+    </sql>
+
+    <select id="selectFloorList" parameterType="Floor" resultMap="FloorResult">
+        <include refid="selectFloorVo"/>
+        <where>  
+            <if test="buildId != null "> and build_id = #{buildId}</if>
+            <if test="floorNumber != null "> and floor_number = #{floorNumber}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+        </where>
+    </select>
+
+    <select id="selectFloorListWithStoreBuild"
+            parameterType="com.lkl.hotel.domain.DTO.FloorQueryDTO"
+            resultMap="FloorVOResult">
+        <include refid="selectFloorWithStoreAndBuild"/>
+        <where>
+            f.del_flag = '0'
+            <if test="storeId != null">
+                AND b.store_id = #{storeId}
+            </if>
+            <if test="buildId != null">
+                AND f.build_id = #{buildId}
+            </if>
+            <if test="name != null and name != ''">
+                AND f.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="floorNumber != null">
+                AND f.floor_number = #{floorNumber}
+            </if>
+        </where>
+        ORDER BY f.floor_number
+    </select>
+    
+    <select id="selectFloorById" parameterType="Long" resultMap="FloorResult">
+        <include refid="selectFloorVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertFloor" parameterType="Floor" useGeneratedKeys="true" keyProperty="id">
+        insert into h_floor
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="buildId != null">build_id,</if>
+            <if test="floorNumber != null">floor_number,</if>
+            <if test="name != null">name,</if>
+            <if test="description != null">description,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="buildId != null">#{buildId},</if>
+            <if test="floorNumber != null">#{floorNumber},</if>
+            <if test="name != null">#{name},</if>
+            <if test="description != null">#{description},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFloor" parameterType="Floor">
+        update h_floor
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="buildId != null">build_id = #{buildId},</if>
+            <if test="floorNumber != null">floor_number = #{floorNumber},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteFloorById" parameterType="Long">
+        delete from h_floor where id = #{id}
+    </delete>
+
+    <delete id="deleteFloorByIds" parameterType="String">
+        delete from h_floor where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

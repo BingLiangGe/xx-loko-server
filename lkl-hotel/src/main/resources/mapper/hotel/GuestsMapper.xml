@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.hotel.mapper.GuestsMapper">
+    
+    <resultMap type="Guests" id="GuestsResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="phone"    column="phone"    />
+        <result property="idNumber"    column="id_number"    />
+    </resultMap>
+
+    <!-- GuestsMapper.xml -->
+    <select id="selectGuestsByOrderId" resultType="com.lkl.hotel.domain.Guests">
+        SELECT
+            g.id,
+            g.name,
+            g.phone,
+            g.id_number
+        FROM h_guests g
+                 INNER JOIN h_order_guest og ON g.id = og.guest_id
+        WHERE og.order_id = #{orderId}
+    </select>
+
+
+    <sql id="selectGuestsVo">
+        select id, name, phone, id_number from h_guests
+    </sql>
+
+    <select id="selectGuestsList" parameterType="Guests" resultMap="GuestsResult">
+        <include refid="selectGuestsVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="idNumber != null  and idNumber != ''"> and id_number = #{idNumber}</if>
+        </where>
+    </select>
+    
+    <select id="selectGuestsById" parameterType="Long" resultMap="GuestsResult">
+        <include refid="selectGuestsVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertGuests" parameterType="Guests" keyProperty="id">
+        insert into h_guests
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="phone != null and phone != ''">phone,</if>
+            <if test="idNumber != null">id_number,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="phone != null and phone != ''">#{phone},</if>
+            <if test="idNumber != null">#{idNumber},</if>
+         </trim>
+    </insert>
+
+    <update id="updateGuests" parameterType="Guests">
+        update h_guests
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="idNumber != null">id_number = #{idNumber},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteGuestsById" parameterType="Long">
+        delete from h_guests where id = #{id}
+    </delete>
+
+    <delete id="deleteGuestsByIds" parameterType="String">
+        delete from h_guests where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

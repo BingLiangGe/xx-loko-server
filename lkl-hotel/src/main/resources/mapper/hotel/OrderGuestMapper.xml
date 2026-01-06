@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.hotel.mapper.OrderGuestMapper">
+    
+    <resultMap type="OrderGuest" id="OrderGuestResult">
+        <result property="id"    column="id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="guestId"    column="guest_id"    />
+    </resultMap>
+
+    <sql id="selectOrderGuestVo">
+        select id, order_id, guest_id from h_order_guest
+    </sql>
+
+    <select id="selectOrderGuestList" parameterType="OrderGuest" resultMap="OrderGuestResult">
+        <include refid="selectOrderGuestVo"/>
+        <where>  
+            <if test="orderId != null "> and order_id = #{orderId}</if>
+            <if test="guestId != null "> and guest_id = #{guestId}</if>
+        </where>
+    </select>
+    
+    <select id="selectOrderGuestById" parameterType="Long" resultMap="OrderGuestResult">
+        <include refid="selectOrderGuestVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertOrderGuest" parameterType="OrderGuest" useGeneratedKeys="true" keyProperty="id">
+        insert into h_order_guest
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">order_id,</if>
+            <if test="guestId != null">guest_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">#{orderId},</if>
+            <if test="guestId != null">#{guestId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateOrderGuest" parameterType="OrderGuest">
+        update h_order_guest
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="guestId != null">guest_id = #{guestId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteOrderGuestById" parameterType="Long">
+        delete from h_order_guest where id = #{id}
+    </delete>
+
+    <delete id="deleteOrderGuestByIds" parameterType="String">
+        delete from h_order_guest where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

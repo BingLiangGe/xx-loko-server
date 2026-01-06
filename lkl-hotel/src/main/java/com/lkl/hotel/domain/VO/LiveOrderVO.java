@@ -1,0 +1,120 @@
+package com.lkl.hotel.domain.VO;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.lkl.common.annotation.Excel;
+import com.lkl.common.core.domain.BaseEntity;
+import com.lkl.hotel.domain.Guests;
+
+
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 入住单对象 h_live_order
+ * 
+ * @author ruoyi
+ * @date 2025-12-30
+ */
+public class LiveOrderVO extends BaseEntity
+{
+    private static final long serialVersionUID = 1L;
+
+    /** 主键ID */
+    private Long id;
+
+    /** 门店ID */
+    private Long storeId;
+
+    /** 房间ID */
+    private Long roomId;
+
+    private RoomVO roomVO;
+
+    /** 入住状态 0:未知 1:入住中 2:已退房 */
+    private Long status;
+
+    /** 入住时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    private Date liveInAt;
+
+    /** 退房时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    private Date liveOutAt;
+
+    /** 入住人 */
+    private List<Guests> livePersonCOList;
+    public List<Guests> getLivePersonCOList() {
+        return livePersonCOList;
+    }
+
+    public void setLivePersonCOList(List<Guests> livePersonCOList) {
+        this.livePersonCOList = livePersonCOList;
+    }
+
+    public void setId(Long id)
+    {
+        this.id = id;
+    }
+
+    public Long getId() 
+    {
+        return id;
+    }
+    public void setStoreId(Long storeId) 
+    {
+        this.storeId = storeId;
+    }
+
+    public Long getStoreId() 
+    {
+        return storeId;
+    }
+    public void setRoomId(Long roomId) 
+    {
+        this.roomId = roomId;
+    }
+
+    public Long getRoomId()
+    {
+        return roomId;
+    }
+
+    public RoomVO getRoomVO() {
+        return roomVO;
+    }
+
+    public void setRoomVO(RoomVO roomVO) {
+        this.roomVO = roomVO;
+    }
+
+    public void setStatus(Long status)
+    {
+        this.status = status;
+    }
+
+    public Long getStatus() 
+    {
+        return status;
+    }
+    public void setLiveInAt(Date liveInAt) 
+    {
+        this.liveInAt = liveInAt;
+    }
+
+    public Date getLiveInAt() 
+    {
+        return liveInAt;
+    }
+    public void setLiveOutAt(Date liveOutAt) 
+    {
+        this.liveOutAt = liveOutAt;
+    }
+
+    public Date getLiveOutAt()
+    {
+        return liveOutAt;
+    }
+
+
+
+}
