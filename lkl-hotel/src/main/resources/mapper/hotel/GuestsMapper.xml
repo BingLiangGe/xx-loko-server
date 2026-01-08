@@ -6,6 +6,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     
     <resultMap type="Guests" id="GuestsResult">
         <result property="id"    column="id"    />
+        <result property="orderId"    column="orderId"    />
         <result property="name"    column="name"    />
         <result property="phone"    column="phone"    />
         <result property="idNumber"    column="id_number"    />
@@ -17,6 +18,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             g.id,
             g.name,
             g.phone,
+            g.orderId,
             g.id_number
         FROM h_guests g
                  INNER JOIN h_order_guest og ON g.id = og.guest_id
@@ -25,7 +27,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
 
     <sql id="selectGuestsVo">
-        select id, name, phone, id_number from h_guests
+        select id, name, phone, id_number,orderId from h_guests
     </sql>
 
     <select id="selectGuestsList" parameterType="Guests" resultMap="GuestsResult">
@@ -34,6 +36,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
             <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
             <if test="idNumber != null  and idNumber != ''"> and id_number = #{idNumber}</if>
+            <if test="orderId != null  and orderId != ''"> and orderId = #{orderId}</if>
         </where>
     </select>
     
@@ -49,12 +52,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="name != null and name != ''">name,</if>
             <if test="phone != null and phone != ''">phone,</if>
             <if test="idNumber != null">id_number,</if>
+            <if test="orderId != null">orderId,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
             <if test="name != null and name != ''">#{name},</if>
             <if test="phone != null and phone != ''">#{phone},</if>
             <if test="idNumber != null">#{idNumber},</if>
+            <if test="orderId != null">#{orderId},</if>
          </trim>
     </insert>
 

@@ -2,6 +2,11 @@ package com.lkl.hotel.controller;
 
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+
+import com.lkl.hotel.domain.Guests;
+import com.lkl.hotel.domain.VO.LiveOrderVO;
+import com.lkl.hotel.mapper.GuestsMapper;
+import com.lkl.hotel.service.IGuestsService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,24 +28,52 @@ import com.lkl.common.core.page.TableDataInfo;
 
 /**
  * 入住单Controller
- * 
+ *
  * @author ruoyi
  * @date 2025-12-30
  */
 @RestController
 @RequestMapping("/hotel/liveorder")
-public class LiveOrderController extends BaseController
-{
+public class LiveOrderController extends BaseController {
     @Autowired
     private ILiveOrderService liveOrderService;
+
+    @Autowired
+    private IGuestsService iGuestsService;
+
+    /**
+     * 新增入住人
+     */
+    @PreAuthorize("@ss.hasPermi('hotel:guests:add')")
+    @Log(title = "入住单", businessType = BusinessType.INSERT)
+    @PostMapping(value = "add/guest")
+    public AjaxResult addGuests(@RequestBody Guests guests) {
+
+        //请求参数
+        //入住订单id
+        //姓名
+        //手机号
+        //身份证或其他身份证明编号（这个选填）
+
+        return toAjax(iGuestsService.insertGuests(guests));
+    }
+
+    /**
+     * 删除入住人
+     */
+    @PreAuthorize("@ss.hasPermi('hotel:liveorder:remove')")
+    @Log(title = "删除入住人", businessType = BusinessType.DELETE)
+    @DeleteMapping("/guest/{id}")
+    public AjaxResult removeGuest(@PathVariable Long id) {
+        return toAjax(iGuestsService.deleteGuestsById(id));
+    }
 
     /**
      * 查询入住单列表
      */
     @PreAuthorize("@ss.hasPermi('hotel:liveorder:list')")
     @GetMapping("/list")
-    public TableDataInfo list(LiveOrder liveOrder)
-    {
+    public TableDataInfo list(LiveOrder liveOrder) {
         startPage();
         List<LiveOrder> list = liveOrderService.selectLiveOrderList(liveOrder);
         return getDataTable(list);
@@ -52,8 +85,7 @@ public class LiveOrderController extends BaseController
     @PreAuthorize("@ss.hasPermi('hotel:liveorder:export')")
     @Log(title = "入住单", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, LiveOrder liveOrder)
-    {
+    public void export(HttpServletResponse response, LiveOrder liveOrder) {
         List<LiveOrder> list = liveOrderService.selectLiveOrderList(liveOrder);
         ExcelUtil<LiveOrder> util = new ExcelUtil<LiveOrder>(LiveOrder.class);
         util.exportExcel(response, list, "入住单数据");
@@ -64,8 +96,7 @@ public class LiveOrderController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('hotel:liveorder:query')")
     @GetMapping(value = "/{id}")
-    public AjaxResult getInfo(@PathVariable("id") Long id)
-    {
+    public AjaxResult getInfo(@PathVariable("id") Long id) {
         return success(liveOrderService.selectLiveOrderById(id));
     }
 
@@ -74,9 +105,16 @@ public class LiveOrderController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('hotel:liveorder:query')")
     @GetMapping(value = "getDetailInfo/{id}")
-    public AjaxResult getDetailInfo(@PathVariable("id") Long id)
-    {
-        return success(liveOrderService.selectLiveOrderVOById(id));
+    public AjaxResult getDetailInfo(@PathVariable("id") Long id) {
+
+        LiveOrderVO liveOrderVO = liveOrderService.selectLiveOrderVOById(id);
+
+        Guests guests = new Guests();
+
+        guests.setOrderId(liveOrderVO.getId());
+        liveOrderVO.setLivePersonCOList(iGuestsService.selectGuestsList(guests));
+
+        return success(liveOrderVO);
     }
 
     /**
@@ -85,8 +123,7 @@ public class LiveOrderController extends BaseController
     @PreAuthorize("@ss.hasPermi('hotel:liveorder:add')")
     @Log(title = "入住单", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody LiveOrder liveOrder)
-    {
+    public AjaxResult add(@RequestBody LiveOrder liveOrder) {
         return toAjax(liveOrderService.insertLiveOrder(liveOrder));
     }
 
@@ -96,8 +133,7 @@ public class LiveOrderController extends BaseController
     @PreAuthorize("@ss.hasPermi('hotel:liveorder:edit')")
     @Log(title = "入住单", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody LiveOrder liveOrder)
-    {
+    public AjaxResult edit(@RequestBody LiveOrder liveOrder) {
         return toAjax(liveOrderService.updateLiveOrder(liveOrder));
     }
 
@@ -106,9 +142,8 @@ public class LiveOrderController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('hotel:liveorder:remove')")
     @Log(title = "入住单", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids)
-    {
+    @DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(liveOrderService.deleteLiveOrderByIds(ids));
     }
 }

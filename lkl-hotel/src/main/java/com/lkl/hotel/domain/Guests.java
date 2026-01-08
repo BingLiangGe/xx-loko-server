@@ -18,6 +18,8 @@ public class Guests extends BaseEntity
     /** 主键ID */
     private Long id;
 
+    private Long orderId;
+
     /** 姓名 */
     @Excel(name = "姓名")
     private String name;
@@ -67,10 +69,19 @@ public class Guests extends BaseEntity
         return idNumber;
     }
 
+    public Long getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
+            .append("orderId", getOrderId())
             .append("name", getName())
             .append("phone", getPhone())
             .append("idNumber", getIdNumber())
