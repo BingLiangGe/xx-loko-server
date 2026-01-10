@@ -7,6 +7,7 @@ import com.lkl.hotel.domain.Guests;
 import com.lkl.hotel.domain.LiveOrder;
 import com.lkl.hotel.domain.OrderGuest;
 import com.lkl.hotel.domain.VO.RoomVO;
+import com.lkl.hotel.domain.VO.RoomVO2;
 import com.lkl.hotel.mapper.GuestsMapper;
 import com.lkl.hotel.mapper.LiveOrderMapper;
 import com.lkl.hotel.mapper.OrderGuestMapper;
@@ -73,6 +74,18 @@ public class RoomServiceImpl implements IRoomService
     public List<Room> selectRoomList(Room room)
     {
         return roomMapper.selectRoomList(room);
+    }
+
+    /**
+     * 查询房间列表
+     *
+     * @param room 房间
+     * @return 房间
+     */
+    @Override
+    public List<RoomVO2> selectRoomList2(Room room)
+    {
+        return roomMapper.selectRoomList2(room);
     }
 
 

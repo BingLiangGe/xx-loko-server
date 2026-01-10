@@ -3,6 +3,7 @@ package com.lkl.hotel.mapper;
 import java.util.List;
 import com.lkl.hotel.domain.Room;
 import com.lkl.hotel.domain.VO.RoomVO;
+import com.lkl.hotel.domain.VO.RoomVO2;
 
 /**
  * 房间Mapper接口
@@ -35,6 +36,15 @@ public interface RoomMapper
      * @return 房间集合
      */
     public List<Room> selectRoomList(Room room);
+
+    /**
+     * 查询房间列表,把酒店、楼栋、楼层等名称带出
+     *
+     * @param room 房间
+     * @return 房间集合
+     */
+    public List<RoomVO2> selectRoomList2(Room room);
+
 
     /**
      * 查询房间列表

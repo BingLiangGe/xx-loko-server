@@ -5,6 +5,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.lkl.hotel.domain.DTO.LiveOrderDTO;
 import com.lkl.hotel.domain.VO.RoomVO;
+import com.lkl.hotel.domain.VO.RoomVO2;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -53,7 +54,18 @@ public class RoomController extends BaseController
      * 查询房间列表
      */
     @GetMapping("/list2")
-    public AjaxResult list2(Room room)
+    public TableDataInfo list2(Room room)
+    {
+        startPage();
+        List<RoomVO2> list = roomService.selectRoomList2(room);
+        return getDataTable(list);
+    }
+
+    /**
+     * 查询房间列表
+     */
+    @GetMapping("/listvo")
+    public AjaxResult listvo(Room room)
     {
 //        startPage();
         List<RoomVO> list = roomService.selectRoomVOList(room);
