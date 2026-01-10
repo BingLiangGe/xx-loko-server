@@ -40,7 +40,7 @@ public class FloorController extends BaseController
     /**
      * 查询楼层列表
      */
-    @PreAuthorize("@ss.hasPermi('hotel:floor:list')")
+//    @PreAuthorize("@ss.hasPermi('hotel:floor:list')")
     @GetMapping("/list")
     public TableDataInfo list(Floor floor)
     {
@@ -62,7 +62,7 @@ public class FloorController extends BaseController
     /**
      * 导出楼层列表
      */
-    @PreAuthorize("@ss.hasPermi('hotel:floor:export')")
+//    @PreAuthorize("@ss.hasPermi('hotel:floor:export')")
     @Log(title = "楼层", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, Floor floor)
@@ -75,7 +75,7 @@ public class FloorController extends BaseController
     /**
      * 获取楼层详细信息
      */
-    @PreAuthorize("@ss.hasPermi('hotel:floor:query')")
+//    @PreAuthorize("@ss.hasPermi('hotel:floor:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -85,7 +85,7 @@ public class FloorController extends BaseController
     /**
      * 新增楼层
      */
-    @PreAuthorize("@ss.hasPermi('hotel:floor:add')")
+//    @PreAuthorize("@ss.hasPermi('hotel:floor:add')")
     @Log(title = "楼层", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody Floor floor)
@@ -96,7 +96,7 @@ public class FloorController extends BaseController
     /**
      * 修改楼层
      */
-    @PreAuthorize("@ss.hasPermi('hotel:floor:edit')")
+//    @PreAuthorize("@ss.hasPermi('hotel:floor:edit')")
     @Log(title = "楼层", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody Floor floor)
@@ -107,7 +107,7 @@ public class FloorController extends BaseController
     /**
      * 删除楼层
      */
-    @PreAuthorize("@ss.hasPermi('hotel:floor:remove')")
+//    @PreAuthorize("@ss.hasPermi('hotel:floor:remove')")
     @Log(title = "楼层", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

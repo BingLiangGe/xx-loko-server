@@ -37,7 +37,7 @@ public class BuildController extends BaseController
     /**
      * 查询楼栋列表
      */
-    @PreAuthorize("@ss.hasPermi('hotel:build:list')")
+//    @PreAuthorize("@ss.hasPermi('hotel:build:list')")
     @GetMapping("/list")
     public TableDataInfo list(Build build)
     {
@@ -49,7 +49,7 @@ public class BuildController extends BaseController
     /**
      * 导出楼栋列表
      */
-    @PreAuthorize("@ss.hasPermi('hotel:build:export')")
+//    @PreAuthorize("@ss.hasPermi('hotel:build:export')")
     @Log(title = "楼栋", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, Build build)
@@ -62,7 +62,7 @@ public class BuildController extends BaseController
     /**
      * 获取楼栋详细信息
      */
-    @PreAuthorize("@ss.hasPermi('hotel:build:query')")
+//    @PreAuthorize("@ss.hasPermi('hotel:build:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -72,7 +72,7 @@ public class BuildController extends BaseController
     /**
      * 新增楼栋
      */
-    @PreAuthorize("@ss.hasPermi('hotel:build:add')")
+//    @PreAuthorize("@ss.hasPermi('hotel:build:add')")
     @Log(title = "楼栋", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody Build build)
@@ -83,7 +83,7 @@ public class BuildController extends BaseController
     /**
      * 修改楼栋
      */
-    @PreAuthorize("@ss.hasPermi('hotel:build:edit')")
+//    @PreAuthorize("@ss.hasPermi('hotel:build:edit')")
     @Log(title = "楼栋", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody Build build)
@@ -94,7 +94,7 @@ public class BuildController extends BaseController
     /**
      * 删除楼栋
      */
-    @PreAuthorize("@ss.hasPermi('hotel:build:remove')")
+//    @PreAuthorize("@ss.hasPermi('hotel:build:remove')")
     @Log(title = "楼栋", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

@@ -49,7 +49,7 @@ public class GroupController extends BaseController
     /**
      * 导出集团列表
      */
-    @PreAuthorize("@ss.hasPermi('hotel:group:export')")
+//    @PreAuthorize("@ss.hasPermi('hotel:group:export')")
     @Log(title = "集团", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, Group group)
@@ -62,7 +62,7 @@ public class GroupController extends BaseController
     /**
      * 获取集团详细信息
      */
-    @PreAuthorize("@ss.hasPermi('hotel:group:query')")
+//    @PreAuthorize("@ss.hasPermi('hotel:group:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -72,7 +72,7 @@ public class GroupController extends BaseController
     /**
      * 新增集团
      */
-    @PreAuthorize("@ss.hasPermi('hotel:group:add')")
+//    @PreAuthorize("@ss.hasPermi('hotel:group:add')")
     @Log(title = "集团", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody Group group)
@@ -83,7 +83,7 @@ public class GroupController extends BaseController
     /**
      * 修改集团
      */
-    @PreAuthorize("@ss.hasPermi('hotel:group:edit')")
+//    @PreAuthorize("@ss.hasPermi('hotel:group:edit')")
     @Log(title = "集团", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody Group group)
@@ -94,7 +94,7 @@ public class GroupController extends BaseController
     /**
      * 删除集团
      */
-    @PreAuthorize("@ss.hasPermi('hotel:group:remove')")
+//    @PreAuthorize("@ss.hasPermi('hotel:group:remove')")
     @Log(title = "集团", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

@@ -37,7 +37,7 @@ public class StoreController extends BaseController
     /**
      * 查询门店列表
      */
-    @PreAuthorize("@ss.hasPermi('hotel:store:list')")
+//    @PreAuthorize("@ss.hasPermi('hotel:store:list')")
     @GetMapping("/list")
     public TableDataInfo list(Store store)
     {
@@ -49,7 +49,7 @@ public class StoreController extends BaseController
     /**
      * 导出门店列表
      */
-    @PreAuthorize("@ss.hasPermi('hotel:store:export')")
+//    @PreAuthorize("@ss.hasPermi('hotel:store:export')")
     @Log(title = "门店", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, Store store)
@@ -62,7 +62,7 @@ public class StoreController extends BaseController
     /**
      * 获取门店详细信息
      */
-    @PreAuthorize("@ss.hasPermi('hotel:store:query')")
+//    @PreAuthorize("@ss.hasPermi('hotel:store:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -72,7 +72,7 @@ public class StoreController extends BaseController
     /**
      * 新增门店
      */
-    @PreAuthorize("@ss.hasPermi('hotel:store:add')")
+//    @PreAuthorize("@ss.hasPermi('hotel:store:add')")
     @Log(title = "门店", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody Store store)
@@ -83,7 +83,7 @@ public class StoreController extends BaseController
     /**
      * 修改门店
      */
-    @PreAuthorize("@ss.hasPermi('hotel:store:edit')")
+//    @PreAuthorize("@ss.hasPermi('hotel:store:edit')")
     @Log(title = "门店", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody Store store)
@@ -94,7 +94,7 @@ public class StoreController extends BaseController
     /**
      * 删除门店
      */
-    @PreAuthorize("@ss.hasPermi('hotel:store:remove')")
+//    @PreAuthorize("@ss.hasPermi('hotel:store:remove')")
     @Log(title = "门店", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

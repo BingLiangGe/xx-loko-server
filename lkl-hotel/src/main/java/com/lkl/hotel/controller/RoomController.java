@@ -41,7 +41,7 @@ public class RoomController extends BaseController
     /**
      * 查询房间列表
      */
-    @PreAuthorize("@ss.hasPermi('hotel:room:list')")
+//    @PreAuthorize("@ss.hasPermi('hotel:room:list')")
     @GetMapping("/list")
     public TableDataInfo list(Room room)
     {
@@ -78,7 +78,7 @@ public class RoomController extends BaseController
     /**
      * 导出房间列表
      */
-    @PreAuthorize("@ss.hasPermi('hotel:room:export')")
+//    @PreAuthorize("@ss.hasPermi('hotel:room:export')")
     @Log(title = "房间", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, Room room)
@@ -91,7 +91,7 @@ public class RoomController extends BaseController
     /**
      * 获取房间详细信息
      */
-    @PreAuthorize("@ss.hasPermi('hotel:room:query')")
+//    @PreAuthorize("@ss.hasPermi('hotel:room:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -101,7 +101,7 @@ public class RoomController extends BaseController
     /**
      * 新增房间
      */
-    @PreAuthorize("@ss.hasPermi('hotel:room:add')")
+//    @PreAuthorize("@ss.hasPermi('hotel:room:add')")
     @Log(title = "房间", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody Room room)
@@ -119,7 +119,7 @@ public class RoomController extends BaseController
     /**
      * 修改房间
      */
-    @PreAuthorize("@ss.hasPermi('hotel:room:edit')")
+//    @PreAuthorize("@ss.hasPermi('hotel:room:edit')")
     @Log(title = "房间", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody Room room)
@@ -130,7 +130,7 @@ public class RoomController extends BaseController
     /**
      * 删除房间
      */
-    @PreAuthorize("@ss.hasPermi('hotel:room:remove')")
+//    @PreAuthorize("@ss.hasPermi('hotel:room:remove')")
     @Log(title = "房间", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)
