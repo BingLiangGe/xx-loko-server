@@ -4,6 +4,7 @@ import java.util.List;
 import com.lkl.hotel.domain.Room;
 import com.lkl.hotel.domain.VO.RoomVO;
 import com.lkl.hotel.domain.VO.RoomVO2;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 房间Mapper接口
@@ -85,4 +86,18 @@ public interface RoomMapper
      * @return 结果
      */
     public int deleteRoomByIds(Long[] ids);
+
+
+    /**
+     * 检查房间是否已存在 (根据 门店+楼栋+房间号 唯一确定)
+     * @param storeId
+     * @param buildId
+     * @param num
+     * @return
+     */
+    public Room selectRoomByUniqueKey( @Param("storeId") Long storeId,
+                                       @Param("buildId") Long buildId,
+                                       @Param("num") String num);
+
+
 }

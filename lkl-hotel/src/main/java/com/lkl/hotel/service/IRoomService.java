@@ -1,11 +1,15 @@
 package com.lkl.hotel.service;
 
+import java.io.IOException;
 import java.util.List;
 
 import com.lkl.hotel.domain.DTO.LiveOrderDTO;
+import com.lkl.hotel.domain.DTO.RoomDTO;
 import com.lkl.hotel.domain.Room;
 import com.lkl.hotel.domain.VO.RoomVO;
 import com.lkl.hotel.domain.VO.RoomVO2;
+
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * 房间Service接口
@@ -90,4 +94,15 @@ public interface IRoomService
      * @return 结果
      */
     public int deleteRoomById(Long id);
+
+    /**
+     * 导入房间数据
+     * @param roomList Excel解析出来的列表
+     * @param isUpdateSupport 是否支持更新
+     * @param operName 操作人
+     * @return 结果信息
+     */
+    String importRoom(List<RoomDTO> roomList, boolean isUpdateSupport, String operName);
+
+    void downloadTemplate(HttpServletResponse response) throws IOException;
 }

@@ -1,9 +1,12 @@
 package com.lkl.hotel.controller;
 
+import java.io.IOException;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import com.lkl.common.core.domain.entity.SysUser;
 import com.lkl.hotel.domain.DTO.LiveOrderDTO;
+import com.lkl.hotel.domain.DTO.RoomDTO;
 import com.lkl.hotel.domain.VO.RoomVO;
 import com.lkl.hotel.domain.VO.RoomVO2;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -24,6 +27,7 @@ import com.lkl.hotel.domain.Room;
 import com.lkl.hotel.service.IRoomService;
 import com.lkl.common.utils.poi.ExcelUtil;
 import com.lkl.common.core.page.TableDataInfo;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 房间Controller
@@ -136,5 +140,25 @@ public class RoomController extends BaseController
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(roomService.deleteRoomByIds(ids));
+    }
+
+    @Log(title = "房间管理", businessType = BusinessType.IMPORT)
+//    @PreAuthorize("@ss.hasPermi('hotel:room::import')")
+    @PostMapping("/importData")
+    public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception
+    {
+        ExcelUtil<RoomDTO> util = new ExcelUtil<RoomDTO>(RoomDTO.class);
+        List<RoomDTO> roomList = util.importExcel(file.getInputStream());
+        String operName = getUsername();
+        String message = roomService.importRoom(roomList, updateSupport, operName);
+        return success(message);
+    }
+
+    /**
+     * 下载房间导入模板
+     */
+    @PostMapping("/downloadTemplate")
+    public void downloadTemplate(HttpServletResponse response) throws IOException {
+        roomService.downloadTemplate(response);
     }
 }

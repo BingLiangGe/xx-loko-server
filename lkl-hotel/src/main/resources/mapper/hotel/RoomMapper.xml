@@ -226,6 +226,7 @@
         <where>
             <if test="storeId != null "> and r.store_id = #{storeId}</if>
             <if test="name != null  and name != ''"> and r.name like concat('%', #{name}, '%')</if>
+            <if test="buildId != null "> and r.build_id = #{buildId}</if>
             <if test="floorId != null "> and r.floor_id = #{floorId}</if>
             <if test="typeId != null "> and r.type_id = #{typeId}</if>
             <if test="nickNum != null  and nickNum != ''"> and r.nickNum = #{nickNum}</if>
@@ -238,6 +239,14 @@
     <select id="selectRoomById" parameterType="Long" resultMap="RoomResult">
         <include refid="selectRoomVo"/>
         where id = #{id}
+    </select>
+
+    <!-- 检查房间是否已存在 (根据 门店+楼栋+房间号 唯一确定) -->
+    <select id="selectRoomByUniqueKey" resultType="Room">
+        SELECT id FROM h_room
+        WHERE store_id = #{storeId}
+          AND build_id = #{buildId}
+          AND num = #{num}
     </select>
 
     <insert id="insertRoom" parameterType="Room" useGeneratedKeys="true" keyProperty="id">
