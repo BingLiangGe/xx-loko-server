@@ -86,7 +86,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 AND f.floor_number = #{floorNumber}
             </if>
         </where>
-        ORDER BY f.floor_number
+        ORDER BY f.build_id, f.floor_number
     </select>
     
     <select id="selectFloorById" parameterType="Long" resultMap="FloorResult">
