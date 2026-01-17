@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.List;
 
 import com.lkl.hotel.domain.DTO.LiveOrderDTO;
+import com.lkl.hotel.domain.DTO.RoomCreateDTO;
 import com.lkl.hotel.domain.DTO.RoomDTO;
 import com.lkl.hotel.domain.Room;
 import com.lkl.hotel.domain.VO.RoomVO;
@@ -105,4 +106,6 @@ public interface IRoomService
     String importRoom(List<RoomDTO> roomList, boolean isUpdateSupport, String operName);
 
     void downloadTemplate(HttpServletResponse response) throws IOException;
+
+    public void batchAddRooms(List<RoomCreateDTO> dtos);
 }

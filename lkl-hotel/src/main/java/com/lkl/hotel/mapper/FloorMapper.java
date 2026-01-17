@@ -5,6 +5,7 @@ import java.util.List;
 import com.lkl.hotel.domain.DTO.FloorQueryDTO;
 import com.lkl.hotel.domain.Floor;
 import com.lkl.hotel.domain.VO.FloorVO;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 楼层Mapper接口
@@ -63,4 +64,10 @@ public interface FloorMapper
      * @return 结果
      */
     public int deleteFloorByIds(Long[] ids);
+
+    /**
+     * 批量新增楼层
+     * @param floors
+     */
+    void insertBatch(@Param("floors") List<Floor> floors);
 }

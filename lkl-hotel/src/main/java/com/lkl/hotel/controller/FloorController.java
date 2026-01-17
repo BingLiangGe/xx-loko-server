@@ -2,8 +2,11 @@ package com.lkl.hotel.controller;
 
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
 
+import com.lkl.hotel.domain.DTO.FloorBatchDTO;
 import com.lkl.hotel.domain.DTO.FloorQueryDTO;
+import com.lkl.hotel.domain.VO.FloorQueryVO;
 import com.lkl.hotel.domain.VO.FloorVO;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,6 +63,17 @@ public class FloorController extends BaseController
     }
 
     /**
+     * 根据楼栋分类查询楼层
+     * @param floor
+     * @return
+     */
+    @GetMapping("/queryFloors")
+    public  AjaxResult queryFloors(FloorQueryDTO floor){
+        FloorQueryVO vo=floorService.queryFloors(floor);
+        return  AjaxResult.success(vo);
+    }
+
+    /**
      * 导出楼层列表
      */
 //    @PreAuthorize("@ss.hasPermi('hotel:floor:export')")
@@ -113,5 +127,11 @@ public class FloorController extends BaseController
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(floorService.deleteFloorByIds(ids));
+    }
+
+    @PostMapping("/batchAdd")
+    public AjaxResult batchAdd(@RequestBody @Valid FloorBatchDTO dto) {
+        floorService.batchAddFloors(dto);
+        return AjaxResult.success("批量添加成功");
     }
 }

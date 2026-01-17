@@ -5,6 +5,7 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import com.lkl.common.core.domain.entity.SysUser;
+import com.lkl.hotel.domain.DTO.BatchRoomDTO;
 import com.lkl.hotel.domain.DTO.LiveOrderDTO;
 import com.lkl.hotel.domain.DTO.RoomDTO;
 import com.lkl.hotel.domain.VO.RoomVO;
@@ -118,6 +119,13 @@ public class RoomController extends BaseController
     public AjaxResult checkInRoom(@RequestBody LiveOrderDTO dto)
     {
         return toAjax(roomService.checkInRoom(dto));
+    }
+
+    @Log(title = "批量新增房间", businessType = BusinessType.INSERT)
+    @PostMapping("/batchAdd")
+    public AjaxResult batchAdd(@RequestBody BatchRoomDTO dto) {
+        roomService.batchAddRooms(dto.getRooms());
+        return AjaxResult.success();
     }
 
     /**

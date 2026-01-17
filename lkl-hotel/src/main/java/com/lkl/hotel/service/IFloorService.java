@@ -2,8 +2,10 @@ package com.lkl.hotel.service;
 
 import java.util.List;
 
+import com.lkl.hotel.domain.DTO.FloorBatchDTO;
 import com.lkl.hotel.domain.DTO.FloorQueryDTO;
 import com.lkl.hotel.domain.Floor;
+import com.lkl.hotel.domain.VO.FloorQueryVO;
 import com.lkl.hotel.domain.VO.FloorVO;
 
 /**
@@ -39,6 +41,14 @@ public interface IFloorService
     public List<FloorVO> selectFloorVOList(FloorQueryDTO floor);
 
     /**
+     * 查询楼层列表(对楼层进行分组排列)
+     *
+     * @param floor 楼层
+     * @return 楼层
+     */
+    public FloorQueryVO queryFloors(FloorQueryDTO floor);
+
+    /**
      * 新增楼层
      * 
      * @param floor 楼层
@@ -69,4 +79,10 @@ public interface IFloorService
      * @return 结果
      */
     public int deleteFloorById(Long id);
+
+    /**
+     * 批量新增楼层
+     * @param dto
+     */
+    public void batchAddFloors(FloorBatchDTO dto);
 }

@@ -291,6 +291,31 @@
         </trim>
     </insert>
 
+    <insert id="insertBatch" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO h_room (
+        store_id, build_id, floor_id, type_id,
+        num, nickNum, status, device_id,
+        live_status, del_flag, create_by, create_time, remark
+        ) VALUES
+        <foreach collection="rooms" item="room" separator=",">
+            (
+            #{room.storeId},
+            #{room.buildId},
+            #{room.floorId},
+            #{room.typeId},
+            #{room.num},
+            #{room.nickNum},
+            #{room.status},
+            #{room.deviceId},
+            #{room.liveStatus},
+            #{room.delFlag},
+            #{room.createBy},
+            #{room.createTime},
+            #{room.remark}
+            )
+        </foreach>
+    </insert>
+
     <update id="updateRoom" parameterType="Room">
         update h_room
         <trim prefix="SET" suffixOverrides=",">

@@ -7,14 +7,18 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import com.lkl.common.config.RuoYiConfig;
 import com.lkl.common.exception.ServiceException;
 import com.lkl.common.utils.DateUtils;
+import com.lkl.common.utils.SecurityUtils;
 import com.lkl.common.utils.StringUtils;
 import com.lkl.hotel.domain.*;
 import com.lkl.hotel.domain.DTO.LiveOrderDTO;
+import com.lkl.hotel.domain.DTO.RoomCreateDTO;
 import com.lkl.hotel.domain.DTO.RoomDTO;
 import com.lkl.hotel.domain.VO.RoomVO;
 import com.lkl.hotel.domain.VO.RoomVO2;
@@ -24,6 +28,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.lkl.hotel.service.IRoomService;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -430,5 +435,36 @@ public class RoomServiceImpl implements IRoomService
         String encoded = "filename*=UTF-8''" + java.net.URLEncoder.encode(filename, "UTF-8").replace("+", "%20");
         // 如果需要兼容旧版 IE，可额外处理，但一般不需要
         return encoded;
+    }
+
+    /**
+     * 批量添加房间
+     * @param dtos
+     */
+    @Transactional
+    public void batchAddRooms(List<RoomCreateDTO> dtos) {
+        if (dtos == null || dtos.isEmpty()) {
+            throw new ServiceException("房间列表不能为空");
+        }
+
+        List<Room> rooms = dtos.stream().map(dto -> {
+            Room room = new Room();
+            room.setStoreId(dto.getStoreId());
+            room.setBuildId(dto.getBuildId());
+            room.setFloorId(dto.getFloorId());
+            room.setTypeId(dto.getTypeId());
+            room.setNum(dto.getNum().toString());
+            room.setNickNum(dto.getNickNum());
+            room.setStatus("1");
+            room.setLiveStatus("2");
+            room.setDelFlag("0");
+            room.setCreateBy(SecurityUtils.getUsername());
+            room.setCreateTime(new Date());
+            room.setRemark("批量新增");
+            return room;
+        }).collect(Collectors.toList());
+
+        // 使用 XML 批量插入（高效）
+        roomMapper.insertBatch(rooms);
     }
 }

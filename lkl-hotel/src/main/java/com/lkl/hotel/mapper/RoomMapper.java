@@ -99,5 +99,7 @@ public interface RoomMapper
                                        @Param("buildId") Long buildId,
                                        @Param("num") String num);
 
+    public void insertBatch(@Param("rooms") List<Room> rooms);
+
 
 }

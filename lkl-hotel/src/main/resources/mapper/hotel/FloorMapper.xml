@@ -122,6 +122,31 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
     </insert>
 
+    <insert id="insertBatch" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO h_floor (
+        build_id,
+        floor_number,
+        name,
+        description,
+        del_flag,
+        create_by,
+        create_time,
+        remark
+        ) VALUES
+        <foreach collection="floors" item="floor" separator=",">
+            (
+            #{floor.buildId},
+            #{floor.floorNumber},
+            #{floor.name},
+            #{floor.description},
+            #{floor.delFlag},
+            #{floor.createBy},
+            #{floor.createTime},
+            #{floor.remark}
+            )
+        </foreach>
+    </insert>
+
     <update id="updateFloor" parameterType="Floor">
         update h_floor
         <trim prefix="SET" suffixOverrides=",">
