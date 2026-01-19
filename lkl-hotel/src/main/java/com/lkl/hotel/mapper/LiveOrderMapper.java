@@ -1,8 +1,10 @@
 package com.lkl.hotel.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.lkl.hotel.domain.LiveOrder;
 import com.lkl.hotel.domain.VO.LiveOrderVO;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 入住单Mapper接口
@@ -43,6 +45,21 @@ public interface LiveOrderMapper
      * @return 结果
      */
     public int insertLiveOrder(LiveOrder liveOrder);
+
+    /**
+     * 验证该房间是否退房了吗
+     * @param roomId
+     * @param currentTime
+     * @return
+     */
+    public boolean existsActiveOrderInRoom(@Param("roomId")long roomId, @Param("currentTime")Date currentTime);
+
+    /**
+     * 插入订单号
+     * @param id
+     * @param code
+     */
+    void updateOrderNoById(@Param("id") Long id, @Param("code") String code);
 
     /**
      * 修改入住单

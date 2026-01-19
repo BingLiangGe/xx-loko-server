@@ -10,33 +10,41 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="name"    column="name"    />
         <result property="phone"    column="phone"    />
         <result property="idNumber"    column="id_number"    />
+        <result property="liveInAt"    column="live_in_at"    />
+        <result property="liveOutAt"    column="live_out_at"    />
+        <result property="status"    column="status"    />
+        <result property="isMain"    column="is_main"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
     </resultMap>
 
     <!-- GuestsMapper.xml -->
     <select id="selectGuestsByOrderId" resultType="com.lkl.hotel.domain.Guests">
         SELECT
-            g.id,
-            g.name,
-            g.phone,
-            g.orderId,
-            g.id_number
+            g.*
         FROM h_guests g
-                 INNER JOIN h_order_guest og ON g.id = og.guest_id
-        WHERE og.order_id = #{orderId}
+        WHERE g.orderId = #{orderId}
     </select>
 
-
     <sql id="selectGuestsVo">
-        select id, name, phone, id_number,orderId from h_guests
+        select id, orderId, name, phone, id_number, live_in_at, live_out_at, status, is_main, del_flag, create_by, create_time, update_by, update_time, remark from h_guests
     </sql>
 
     <select id="selectGuestsList" parameterType="Guests" resultMap="GuestsResult">
         <include refid="selectGuestsVo"/>
         <where>  
+            <if test="orderId != null "> and orderId = #{orderId}</if>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
             <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
             <if test="idNumber != null  and idNumber != ''"> and id_number = #{idNumber}</if>
-            <if test="orderId != null  and orderId != ''"> and orderId = #{orderId}</if>
+            <if test="liveInAt != null "> and live_in_at = #{liveInAt}</if>
+            <if test="liveOutAt != null "> and live_out_at = #{liveOutAt}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="isMain != null "> and is_main = #{isMain}</if>
         </where>
     </select>
     
@@ -45,30 +53,59 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where id = #{id}
     </select>
 
-    <insert id="insertGuests" parameterType="Guests" keyProperty="id">
+    <insert id="insertGuests" parameterType="Guests" useGeneratedKeys="true" keyProperty="id">
         insert into h_guests
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="id != null">id,</if>
-            <if test="name != null and name != ''">name,</if>
-            <if test="phone != null and phone != ''">phone,</if>
-            <if test="idNumber != null">id_number,</if>
             <if test="orderId != null">orderId,</if>
+            <if test="name != null">name,</if>
+            <if test="phone != null">phone,</if>
+            <if test="idNumber != null">id_number,</if>
+            <if test="liveInAt != null">live_in_at,</if>
+            <if test="liveOutAt != null">live_out_at,</if>
+            <if test="status != null">status,</if>
+            <if test="isMain != null">is_main,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="id != null">#{id},</if>
-            <if test="name != null and name != ''">#{name},</if>
-            <if test="phone != null and phone != ''">#{phone},</if>
-            <if test="idNumber != null">#{idNumber},</if>
             <if test="orderId != null">#{orderId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="idNumber != null">#{idNumber},</if>
+            <if test="liveInAt != null">#{liveInAt},</if>
+            <if test="liveOutAt != null">#{liveOutAt},</if>
+            <if test="status != null">#{status},</if>
+            <if test="isMain != null">#{isMain},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
          </trim>
     </insert>
 
     <update id="updateGuests" parameterType="Guests">
         update h_guests
         <trim prefix="SET" suffixOverrides=",">
-            <if test="name != null and name != ''">name = #{name},</if>
-            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="orderId != null">orderId = #{orderId},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="phone != null">phone = #{phone},</if>
             <if test="idNumber != null">id_number = #{idNumber},</if>
+            <if test="liveInAt != null">live_in_at = #{liveInAt},</if>
+            <if test="liveOutAt != null">live_out_at = #{liveOutAt},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="isMain != null">is_main = #{isMain},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
         </trim>
         where id = #{id}
     </update>

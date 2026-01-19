@@ -25,7 +25,7 @@ import com.lkl.common.core.page.TableDataInfo;
  * 入住人（客人）Controller
  * 
  * @author ruoyi
- * @date 2025-12-30
+ * @date 2026-01-19
  */
 @RestController
 @RequestMapping("/hotel/guests")

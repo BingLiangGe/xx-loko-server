@@ -7,7 +7,7 @@ import com.lkl.hotel.domain.Guests;
  * 入住人（客人）Mapper接口
  * 
  * @author ruoyi
- * @date 2025-12-30
+ * @date 2026-01-19
  */
 public interface GuestsMapper 
 {

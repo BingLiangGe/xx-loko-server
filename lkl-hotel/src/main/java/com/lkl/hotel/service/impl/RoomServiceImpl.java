@@ -31,6 +31,7 @@ import com.lkl.hotel.service.IRoomService;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.servlet.http.HttpServletResponse;
+import javax.xml.crypto.Data;
 
 /**
  * 房间Service业务层处理
@@ -145,42 +146,57 @@ public class RoomServiceImpl implements IRoomService
      * @return 结果
      */
     @Override
-    public int checkInRoom(LiveOrderDTO orderDTO)
-    {
-        int n=-1;
-        try{
-            //入住单
-            LiveOrder order=new LiveOrder();
+    @Transactional
+    public int checkInRoom(LiveOrderDTO orderDTO) {
+        // 🔑【关键】校验房间是否已被占用
+        Date currentDate=new Date();// 当前时间
+        boolean isOccupied = liveOrderMapper.existsActiveOrderInRoom(
+                orderDTO.getRoomId(),
+                currentDate// 当前时间
+        );
+        if (isOccupied) {
+            throw new ServiceException("该房间已被占用，无法办理入住");
+        }
+
+        int n = -1;
+        try {
+            // 入住单
+            LiveOrder order = new LiveOrder();
             order.setStoreId(orderDTO.getStoreId());
             order.setRoomId(orderDTO.getRoomId());
-            order.setStatus((long)1);
+            order.setStatus(1L); // 在住
             order.setLiveInAt(orderDTO.getLiveInAt());
             order.setLiveOutAt(orderDTO.getLiveOutAt());
             order.setCreateTime(DateUtils.getNowDate());
-            order.setCreateBy(orderDTO.getCreateBy());
-            liveOrderMapper.insertLiveOrder(order);
-            Long liveId=order.getId();
-            //客人
-            Guests guests=new Guests();
+            order.setCreateBy(SecurityUtils.getUsername());
+            n=liveOrderMapper.insertLiveOrder(order);
+            Long liveId = order.getId();
+
+            // 4. 生成订单号（使用刚插入的 ID）
+            String code = "RZ" +
+                    DateUtils.parseDateToStr("yyyyMMdd",currentDate) +
+                    String.format("%08d", liveId);
+
+            // 5. 更新订单号
+            order.setCode(code);
+            liveOrderMapper.updateOrderNoById(liveId, code); // 需要写这个 update 方法
+
+            // 客人
+            Guests guests = new Guests();
+            guests.setOrderId(liveId); // ⚠️ 别忘了设置 orderId！
             guests.setName(orderDTO.getName());
             guests.setPhone(orderDTO.getPhone());
             guests.setIdNumber(orderDTO.getIdNumber());
+            guests.setLiveInAt(orderDTO.getLiveInAt());
+            guests.setIsMain(1);
             guests.setCreateTime(DateUtils.getNowDate());
-            guests.setCreateBy(orderDTO.getCreateBy());
-            guestsMapper.insertGuests(guests);
-            Long guestsId= guests.getId();
-          if(liveId>-1&&guestsId>-1){
-              OrderGuest og=new OrderGuest();
-              og.setOrderId((long)liveId);
-              og.setGuestId((long)guestsId);
-             n= orderGuestMapper.insertOrderGuest(og);
-          }
+            guests.setCreateBy(SecurityUtils.getUsername());
+             guestsMapper.insertGuests(guests);
 
-
-        } catch (Exception e)
-        {
-            String msg = "<br/>" + orderDTO.getRoomId() + "房入住办理失败 " ;
+        } catch (Exception e) {
+            String msg = "<br/>" + orderDTO.getRoomId() + "房入住办理失败";
             log.error(msg, e);
+            throw new ServiceException("入住办理失败: " + e.getMessage()); // 让事务回滚
         }
         return n;
     }

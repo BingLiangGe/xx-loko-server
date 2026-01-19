@@ -45,6 +45,11 @@ public class LiveOrder extends BaseEntity
     /** 删除标志（0代表存在 2代表删除） */
     private String delFlag;
 
+    /** 订单编号 */
+    @Excel(name = "订单编号")
+    private String code;
+
+
     public void setId(Long id) 
     {
         this.id = id;
@@ -109,6 +114,14 @@ public class LiveOrder extends BaseEntity
         return delFlag;
     }
 
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
@@ -124,6 +137,7 @@ public class LiveOrder extends BaseEntity
             .append("updateBy", getUpdateBy())
             .append("updateTime", getUpdateTime())
             .append("remark", getRemark())
+            .append("code", getCode())
             .toString();
     }
 }

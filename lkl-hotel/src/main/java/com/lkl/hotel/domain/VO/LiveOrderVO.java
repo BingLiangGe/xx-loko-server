@@ -22,6 +22,10 @@ public class LiveOrderVO extends BaseEntity
     /** 主键ID */
     private Long id;
 
+    /** 订单编号 */
+    @Excel(name = "订单编号")
+    private String code;
+
     /** 门店ID */
     private Long storeId;
 
@@ -60,7 +64,16 @@ public class LiveOrderVO extends BaseEntity
     {
         return id;
     }
-    public void setStoreId(Long storeId) 
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public void setStoreId(Long storeId)
     {
         this.storeId = storeId;
     }

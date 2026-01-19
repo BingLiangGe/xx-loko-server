@@ -6,6 +6,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     
     <resultMap type="LiveOrder" id="LiveOrderResult">
         <result property="id"    column="id"    />
+        <result property="code"    column="code"    />
         <result property="storeId"    column="store_id"    />
         <result property="roomId"    column="room_id"    />
         <result property="status"    column="status"    />
@@ -21,6 +22,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <resultMap id="LiveOrderVOResult" type="com.lkl.hotel.domain.VO.LiveOrderVO">
         <result property="id"    column="orderId"    />
+        <result property="code"    column="code"    />
         <result property="storeId"    column="store_id"    />
         <result property="roomId"    column="room_id"    />
         <result property="status"    column="status"    />
@@ -46,11 +48,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectLiveOrderVo">
-        select id, store_id, room_id, status, live_in_at, live_out_at, del_flag, create_by, create_time, update_by, update_time, remark from h_live_order
+        select id, code,store_id, room_id, status, live_in_at, live_out_at, del_flag, create_by, create_time, update_by, update_time, remark from h_live_order
     </sql>
 
     <sql id="selectLiveOrderVoWithDetails">
-        select o.id as orderId, o.store_id, o.room_id, o.status, o.live_in_at, o.live_out_at,o.create_by, o.create_time, o.update_by, o.update_time, o.remark,
+        select o.id as orderId,o.code as code, o.store_id, o.room_id, o.status, o.live_in_at, o.live_out_at,o.create_by, o.create_time, o.update_by, o.update_time, o.remark,
         r.name as roomName,r.build_id,r.floor_id,r.type_id,r.num,r.nickNum,r.status as roomStatus,r.device_id,r.clean_state
         from h_live_order o
         left join h_room r on o.room_id=r.id
@@ -78,10 +80,23 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where o.id = #{id}
     </select>
 
+    <!-- 验证该房间是否退房，有人在里面主 -->
+    <select id="existsActiveOrderInRoom" resultType="boolean">
+        SELECT EXISTS (
+                       SELECT 1
+                       FROM h_live_order
+                       WHERE room_id = #{roomId}
+                         AND del_flag = '0'
+                         AND status = 1
+                         AND live_out_at > #{currentTime}
+                   )
+    </select>
+
     <insert id="insertLiveOrder" parameterType="LiveOrder" keyProperty="id">
         insert into h_live_order
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="id != null">id,</if>
+            <if test="code != null">code,</if>
             <if test="storeId != null">store_id,</if>
             <if test="roomId != null">room_id,</if>
             <if test="status != null">status,</if>
@@ -96,6 +111,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
+            <if test="code != null">#{code},</if>
             <if test="storeId != null">#{storeId},</if>
             <if test="roomId != null">#{roomId},</if>
             <if test="status != null">#{status},</if>
@@ -126,6 +142,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="remark != null">remark = #{remark},</if>
         </trim>
         where id = #{id}
+    </update>
+
+    <!-- 插入订单号 -->
+    <update id="updateOrderNoById">
+        UPDATE h_live_order
+        SET code = #{code}
+        WHERE id = #{id}
     </update>
 
     <delete id="deleteLiveOrderById" parameterType="Long">
