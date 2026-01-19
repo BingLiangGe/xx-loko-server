@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.hotel.mapper.RoomExtensionMapper">
+    
+    <resultMap type="RoomExtension" id="RoomExtensionResult">
+        <result property="id"    column="id"    />
+        <result property="hotelId"    column="hotel_id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="roomId"    column="room_id"    />
+        <result property="submitPhone"    column="submitPhone"    />
+        <result property="beginTime"    column="beginTime"    />
+        <result property="endTime"    column="endTime"    />
+        <result property="extendStayTime"    column="extendStayTime"    />
+        <result property="remark"    column="remark"    />
+        <result property="createTime"    column="createTime"    />
+        <result property="status"    column="status"    />
+        <result property="updateBy"    column="updateBy"    />
+        <result property="updateTime"    column="updateTime"    />
+    </resultMap>
+
+    <sql id="selectRoomExtensionVo">
+        select id, hotel_id, order_id, room_id, submitPhone, beginTime, endTime, extendStayTime, remark, createTime, status, updateBy, updateTime from h_room_extension
+    </sql>
+
+    <select id="selectRoomExtensionList" parameterType="RoomExtension" resultMap="RoomExtensionResult">
+        <include refid="selectRoomExtensionVo"/>
+        <where>  
+            <if test="hotelId != null "> and hotel_id = #{hotelId}</if>
+            <if test="orderId != null "> and order_id = #{orderId}</if>
+            <if test="roomId != null "> and room_id = #{roomId}</if>
+            <if test="submitPhone != null  and submitPhone != ''"> and submitPhone = #{submitPhone}</if>
+            <if test="beginTime != null "> and beginTime = #{beginTime}</if>
+            <if test="endTime != null "> and endTime = #{endTime}</if>
+            <if test="extendStayTime != null "> and extendStayTime = #{extendStayTime}</if>
+            <if test="createTime != null "> and createTime = #{createTime}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="updateBy != null  and updateBy != ''"> and updateBy = #{updateBy}</if>
+            <if test="updateTime != null "> and updateTime = #{updateTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectRoomExtensionById" parameterType="Long" resultMap="RoomExtensionResult">
+        <include refid="selectRoomExtensionVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertRoomExtension" parameterType="RoomExtension" useGeneratedKeys="true" keyProperty="id">
+        insert into h_room_extension
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">hotel_id,</if>
+            <if test="orderId != null">order_id,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="submitPhone != null">submitPhone,</if>
+            <if test="beginTime != null">beginTime,</if>
+            <if test="endTime != null">endTime,</if>
+            <if test="extendStayTime != null">extendStayTime,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createTime != null">createTime,</if>
+            <if test="status != null">status,</if>
+            <if test="updateBy != null">updateBy,</if>
+            <if test="updateTime != null">updateTime,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">#{hotelId},</if>
+            <if test="orderId != null">#{orderId},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="submitPhone != null">#{submitPhone},</if>
+            <if test="beginTime != null">#{beginTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="extendStayTime != null">#{extendStayTime},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateRoomExtension" parameterType="RoomExtension">
+        update h_room_extension
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="hotelId != null">hotel_id = #{hotelId},</if>
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="submitPhone != null">submitPhone = #{submitPhone},</if>
+            <if test="beginTime != null">beginTime = #{beginTime},</if>
+            <if test="endTime != null">endTime = #{endTime},</if>
+            <if test="extendStayTime != null">extendStayTime = #{extendStayTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createTime != null">createTime = #{createTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">updateBy = #{updateBy},</if>
+            <if test="updateTime != null">updateTime = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRoomExtensionById" parameterType="Long">
+        delete from h_room_extension where id = #{id}
+    </delete>
+
+    <delete id="deleteRoomExtensionByIds" parameterType="String">
+        delete from h_room_extension where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

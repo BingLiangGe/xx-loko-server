@@ -1,6 +1,8 @@
 package com.lkl.hotel.service;
 
 import java.util.List;
+
+import com.lkl.hotel.domain.DTO.ExtendStayDTO;
 import com.lkl.hotel.domain.LiveOrder;
 import com.lkl.hotel.domain.VO.LiveOrderVO;
 
@@ -67,4 +69,10 @@ public interface ILiveOrderService
      * @return 结果
      */
     public int deleteLiveOrderById(Long id);
+
+    /**
+     * 续住
+     * @param dto
+     */
+    public void continueStay(ExtendStayDTO dto);
 }

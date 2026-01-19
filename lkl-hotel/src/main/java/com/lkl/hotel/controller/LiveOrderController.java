@@ -3,6 +3,7 @@ package com.lkl.hotel.controller;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import com.lkl.hotel.domain.DTO.ExtendStayDTO;
 import com.lkl.hotel.domain.Guests;
 import com.lkl.hotel.domain.VO.LiveOrderVO;
 import com.lkl.hotel.mapper.GuestsMapper;
@@ -103,7 +104,7 @@ public class LiveOrderController extends BaseController {
     /**
      * 获取入住单详细信息
      */
-    @PreAuthorize("@ss.hasPermi('hotel:liveorder:query')")
+//    @PreAuthorize("@ss.hasPermi('hotel:liveorder:query')")
     @GetMapping(value = "getDetailInfo/{id}")
     public AjaxResult getDetailInfo(@PathVariable("id") Long id) {
 
@@ -145,5 +146,12 @@ public class LiveOrderController extends BaseController {
     @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(liveOrderService.deleteLiveOrderByIds(ids));
+    }
+
+    @Log(title = "续住", businessType = BusinessType.UPDATE)
+    @PostMapping("/continueStay")
+    public AjaxResult continueStay(@RequestBody ExtendStayDTO dto){
+        liveOrderService.continueStay(dto);
+        return AjaxResult.success("续住成功");
     }
 }

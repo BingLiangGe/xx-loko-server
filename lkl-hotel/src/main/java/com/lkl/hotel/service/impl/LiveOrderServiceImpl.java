@@ -1,13 +1,21 @@
 package com.lkl.hotel.service.impl;
 
+import java.util.Date;
 import java.util.List;
+
+import com.lkl.common.exception.ServiceException;
 import com.lkl.common.utils.DateUtils;
+import com.lkl.common.utils.SecurityUtils;
+import com.lkl.hotel.domain.DTO.ExtendStayDTO;
+import com.lkl.hotel.domain.RoomExtension;
 import com.lkl.hotel.domain.VO.LiveOrderVO;
+import com.lkl.hotel.mapper.RoomExtensionMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.lkl.hotel.mapper.LiveOrderMapper;
 import com.lkl.hotel.domain.LiveOrder;
 import com.lkl.hotel.service.ILiveOrderService;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 入住单Service业务层处理
@@ -20,6 +28,9 @@ public class LiveOrderServiceImpl implements ILiveOrderService
 {
     @Autowired
     private LiveOrderMapper liveOrderMapper;
+
+    @Autowired
+    private RoomExtensionMapper roomExtensionMapper;
 
     /**
      * 查询入住单
@@ -105,5 +116,46 @@ public class LiveOrderServiceImpl implements ILiveOrderService
     public int deleteLiveOrderById(Long id)
     {
         return liveOrderMapper.deleteLiveOrderById(id);
+    }
+
+    /**
+     * 续住
+     * @param dto
+     */
+    @Transactional
+    public void continueStay(ExtendStayDTO dto) {
+        // 1. 查询原订单
+        LiveOrder order = liveOrderMapper.selectLiveOrderById(dto.getOrderId());
+        if (order == null || !order.getStatus().equals((long)1)) {
+            throw new ServiceException("订单不存在或非在住状态");
+        }
+
+        // 2. 检查房间是否仍被该订单占用（防并发）
+        if (!order.getRoomId().equals(dto.getRoomId())) {
+            throw new ServiceException("房间不匹配");
+        }
+
+        // 3. 创建续房记录（status=1 直接生效）
+        RoomExtension extend = new RoomExtension();
+        extend.setHotelId(order.getStoreId());
+        extend.setOrderId(dto.getOrderId());
+        extend.setRoomId(order.getRoomId());
+        extend.setBeginTime(order.getLiveInAt());
+        extend.setEndTime(order.getLiveOutAt());
+        extend.setExtendStayTime(dto.getExtendStayTime());
+        extend.setRemark(dto.getRemark());
+        extend.setStatus(1); // 前台续住直接生效
+        extend.setUpdateBy(SecurityUtils.getUsername());
+        extend.setUpdateTime(new Date());
+        extend.setCreateTime(new Date());
+
+        roomExtensionMapper.insertRoomExtension(extend);
+
+        // 4. 更新主订单退房时间
+        order.setLiveOutAt(dto.getExtendStayTime());
+        order.setUpdateTime(new Date());
+        order.setUpdateBy(SecurityUtils.getUsername());
+        liveOrderMapper.updateLiveOrder(order);
+
     }
 }
