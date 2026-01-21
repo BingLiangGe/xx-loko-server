@@ -75,4 +75,12 @@ public interface ILiveOrderService
      * @param dto
      */
     public void continueStay(ExtendStayDTO dto);
+
+    /**
+     * 退房
+     *
+     * @param orderId 入住单主键
+     * @return 结果
+     */
+    void checkOut(Long orderId);
 }

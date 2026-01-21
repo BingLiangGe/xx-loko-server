@@ -45,7 +45,7 @@ public class LiveOrderController extends BaseController {
     /**
      * 新增入住人
      */
-    @PreAuthorize("@ss.hasPermi('hotel:guests:add')")
+//    @PreAuthorize("@ss.hasPermi('hotel:guests:add')")
     @Log(title = "入住单", businessType = BusinessType.INSERT)
     @PostMapping(value = "add/guest")
     public AjaxResult addGuests(@RequestBody Guests guests) {
@@ -153,5 +153,17 @@ public class LiveOrderController extends BaseController {
     public AjaxResult continueStay(@RequestBody ExtendStayDTO dto){
         liveOrderService.continueStay(dto);
         return AjaxResult.success("续住成功");
+    }
+
+    /**
+     * 退房操作
+     * @param orderId 入住单ID
+     * @return
+     */
+    @PutMapping("/checkOut/{orderId}")
+    @Log(title = "退房", businessType = BusinessType.UPDATE)
+    public AjaxResult checkOut(@PathVariable Long orderId) {
+        liveOrderService.checkOut(orderId);
+        return AjaxResult.success("退房成功");
     }
 }

@@ -37,12 +37,12 @@ public class Guests extends BaseEntity
     private String idNumber;
 
     /** 实际入住时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     @Excel(name = "实际入住时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date liveInAt;
 
     /** 实际离店时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     @Excel(name = "实际离店时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date liveOutAt;
 

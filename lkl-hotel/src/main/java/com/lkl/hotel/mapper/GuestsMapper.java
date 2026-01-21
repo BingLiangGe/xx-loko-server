@@ -2,6 +2,9 @@ package com.lkl.hotel.mapper;
 
 import java.util.List;
 import com.lkl.hotel.domain.Guests;
+import com.lkl.hotel.domain.OrderGuest;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 /**
  * 入住人（客人）Mapper接口
@@ -58,4 +61,8 @@ public interface GuestsMapper
      * @return 结果
      */
     public int deleteGuestsByIds(Long[] ids);
+
+    // ✅ 自定义注解方法：根据订单ID查询所有关联客人
+    @Select("SELECT * FROM h_guests WHERE orderId = #{orderId}")
+    List<Guests> selectByOrderId(@Param("orderId") Long orderId);
 }

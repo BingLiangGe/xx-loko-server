@@ -5,6 +5,7 @@ import com.lkl.hotel.domain.Room;
 import com.lkl.hotel.domain.VO.RoomVO;
 import com.lkl.hotel.domain.VO.RoomVO2;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
 
 /**
  * 房间Mapper接口
@@ -100,6 +101,15 @@ public interface RoomMapper
                                        @Param("num") String num);
 
     public void insertBatch(@Param("rooms") List<Room> rooms);
+
+    @Update("UPDATE h_room SET clean_state = '脏房' WHERE id = #{roomId}")
+    void updateCleanStateToDirty(@Param("roomId") Long roomId);
+
+    @Update("UPDATE h_room SET clean_state = '干净房' WHERE id = #{roomId}")
+    void updateCleanStateToClean(@Param("roomId") Long roomId);
+
+    @Update("UPDATE h_room SET clean_state = #{cleanState} WHERE id = #{roomId}")
+    void cleaned(@Param("roomId") Long roomId,@Param("cleanState") String cleanState);
 
 
 }

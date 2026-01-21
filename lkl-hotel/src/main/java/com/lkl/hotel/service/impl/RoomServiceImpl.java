@@ -17,6 +17,7 @@ import com.lkl.common.utils.DateUtils;
 import com.lkl.common.utils.SecurityUtils;
 import com.lkl.common.utils.StringUtils;
 import com.lkl.hotel.domain.*;
+import com.lkl.hotel.domain.DTO.CleanStateDTO;
 import com.lkl.hotel.domain.DTO.LiveOrderDTO;
 import com.lkl.hotel.domain.DTO.RoomCreateDTO;
 import com.lkl.hotel.domain.DTO.RoomDTO;
@@ -189,6 +190,7 @@ public class RoomServiceImpl implements IRoomService
             guests.setIdNumber(orderDTO.getIdNumber());
             guests.setLiveInAt(orderDTO.getLiveInAt());
             guests.setIsMain(1);
+            guests.setStatus(1);//已入住
             guests.setCreateTime(DateUtils.getNowDate());
             guests.setCreateBy(SecurityUtils.getUsername());
              guestsMapper.insertGuests(guests);
@@ -199,6 +201,31 @@ public class RoomServiceImpl implements IRoomService
             throw new ServiceException("入住办理失败: " + e.getMessage()); // 让事务回滚
         }
         return n;
+    }
+
+    /**
+     * 变为干净房
+     * @param roomId
+     */
+    public void updateToClean(long roomId){
+        roomMapper.updateCleanStateToClean(roomId);
+   }
+
+    /**
+     * 变为脏房
+     * @param roomId
+     */
+    public void updateToDirty(long roomId){
+        roomMapper.updateCleanStateToClean(roomId);
+    }
+
+    /**
+     * 房间卫生情况更改
+     * @param roomId
+     * @param cleanState
+     */
+    public void  cleaned(CleanStateDTO dto){
+        roomMapper.cleaned(dto.getId(),dto.getCleanState());
     }
 
     /**

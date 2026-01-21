@@ -210,6 +210,7 @@
     <select id="selectRoomList" parameterType="Room" resultMap="RoomResult">
         <include refid="selectRoomVo"/>
         <where>
+            <if test="id != null "> and id = #{id}</if>
             <if test="storeId != null "> and store_id = #{storeId}</if>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
             <if test="floorId != null "> and floor_id = #{floorId}</if>

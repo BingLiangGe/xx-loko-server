@@ -6,6 +6,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.lkl.common.core.domain.entity.SysUser;
 import com.lkl.hotel.domain.DTO.BatchRoomDTO;
+import com.lkl.hotel.domain.DTO.CleanStateDTO;
 import com.lkl.hotel.domain.DTO.LiveOrderDTO;
 import com.lkl.hotel.domain.DTO.RoomDTO;
 import com.lkl.hotel.domain.VO.RoomVO;
@@ -119,6 +120,30 @@ public class RoomController extends BaseController
     public AjaxResult checkInRoom(@RequestBody LiveOrderDTO dto)
     {
         return toAjax(roomService.checkInRoom(dto));
+    }
+
+    @Log(title = "变为干净房", businessType = BusinessType.UPDATE)
+    @PostMapping("/updateToClean/{id}")
+    public AjaxResult updateToClean(@PathVariable("id") Long id)
+    {
+        roomService.updateToClean(id);
+        return AjaxResult.success("更改成功");
+    }
+
+    @Log(title = "变为脏房", businessType = BusinessType.UPDATE)
+    @PostMapping("/updateToDirty/{id}")
+    public AjaxResult updateToDirty(@PathVariable("id") Long id)
+    {
+        roomService.updateToDirty(id);
+        return AjaxResult.success("更改成功");
+    }
+
+    @Log(title = "变为脏房", businessType = BusinessType.UPDATE)
+    @PostMapping("/cleaned")
+    public AjaxResult cleaned(@RequestBody CleanStateDTO dto)
+    {
+        roomService.cleaned(dto);
+        return AjaxResult.success("更改成功");
     }
 
     @Log(title = "批量新增房间", businessType = BusinessType.INSERT)

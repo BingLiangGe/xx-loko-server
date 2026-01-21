@@ -7,9 +7,13 @@ import com.lkl.common.exception.ServiceException;
 import com.lkl.common.utils.DateUtils;
 import com.lkl.common.utils.SecurityUtils;
 import com.lkl.hotel.domain.DTO.ExtendStayDTO;
+import com.lkl.hotel.domain.Guests;
+import com.lkl.hotel.domain.OrderGuest;
 import com.lkl.hotel.domain.RoomExtension;
 import com.lkl.hotel.domain.VO.LiveOrderVO;
+import com.lkl.hotel.mapper.GuestsMapper;
 import com.lkl.hotel.mapper.RoomExtensionMapper;
+import com.lkl.hotel.mapper.RoomMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.lkl.hotel.mapper.LiveOrderMapper;
@@ -31,6 +35,12 @@ public class LiveOrderServiceImpl implements ILiveOrderService
 
     @Autowired
     private RoomExtensionMapper roomExtensionMapper;
+
+    @Autowired
+    private GuestsMapper guestsMapper;
+
+    @Autowired
+    private RoomMapper roomMapper;
 
     /**
      * 查询入住单
@@ -157,5 +167,50 @@ public class LiveOrderServiceImpl implements ILiveOrderService
         order.setUpdateBy(SecurityUtils.getUsername());
         liveOrderMapper.updateLiveOrder(order);
 
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void checkOut(Long orderId) {
+        // 1. 查询入住单（校验是否存在、是否已退房）
+        LiveOrder order = liveOrderMapper.selectLiveOrderById(orderId);
+        if (order == null) {
+            throw new RuntimeException("入住单不存在");
+        }
+        if (order.getStatus() == 2) {
+            throw new RuntimeException("该订单已退房");
+        }
+
+        Date now =DateUtils.getNowDate() ;
+
+        // 2. 更新入住单状态为“已退房”（假设 2=已退房）
+        LiveOrder updateOrder = new LiveOrder();
+        updateOrder.setId(orderId);
+        updateOrder.setStatus((long)2); // 已退房
+        updateOrder.setLiveOutAt(now); // 实际退房时间
+        liveOrderMapper.updateLiveOrder(updateOrder);
+
+        // 3. 更新所有关联客人：设置离店时间 + 状态为“已离店”
+        List<Guests> guestList = guestsMapper.selectByOrderId(orderId);
+
+
+        for (Guests guest : guestList) {
+            if (guest.getStatus() != 2) { // 避免重复更新
+                guest.setStatus(2); // 已离店
+                guest.setLiveOutAt(now);
+                guest.setUpdateTime(now);
+                guest.setUpdateBy(SecurityUtils.getUsername());
+                guest.setRemark("前台办理退房");
+                guestsMapper.updateGuests(guest);
+            }
+        }
+
+
+
+        // 4. 更新房间状态为“脏房”
+        roomMapper.updateCleanStateToDirty(order.getRoomId());
+        //使用 MyBatis-Plus
+//        roomMapper.update(new Room().setCleanState("脏房"),
+//        new UpdateWrapper<Room>().eq("id", order.getRoomId()));
     }
 }

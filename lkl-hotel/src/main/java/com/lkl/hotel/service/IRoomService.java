@@ -3,6 +3,7 @@ package com.lkl.hotel.service;
 import java.io.IOException;
 import java.util.List;
 
+import com.lkl.hotel.domain.DTO.CleanStateDTO;
 import com.lkl.hotel.domain.DTO.LiveOrderDTO;
 import com.lkl.hotel.domain.DTO.RoomCreateDTO;
 import com.lkl.hotel.domain.DTO.RoomDTO;
@@ -71,6 +72,24 @@ public interface IRoomService
     public int checkInRoom(LiveOrderDTO orderDTO);
 
 
+    /**
+     * 变为干净房
+     * @param roomId
+     */
+    public void updateToClean(long roomId);
+
+    /**
+     * 变为脏房
+     * @param roomId
+     */
+    public void updateToDirty(long roomId);
+
+    /**
+     * 房间卫生情况更改
+     * @param roomId
+     * @param cleanState
+     */
+    public void  cleaned(CleanStateDTO dto);
 
     /**
      * 修改房间
