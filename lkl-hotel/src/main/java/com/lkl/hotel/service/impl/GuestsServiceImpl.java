@@ -1,7 +1,9 @@
 package com.lkl.hotel.service.impl;
 
+import java.util.Date;
 import java.util.List;
 import com.lkl.common.utils.DateUtils;
+import com.lkl.common.utils.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.lkl.hotel.mapper.GuestsMapper;
@@ -53,7 +55,11 @@ public class GuestsServiceImpl implements IGuestsService
     @Override
     public int insertGuests(Guests guests)
     {
-        guests.setCreateTime(DateUtils.getNowDate());
+        Date now=DateUtils.getNowDate();
+        guests.setLiveInAt(now);
+        guests.setStatus(1);
+        guests.setCreateTime(now);
+        guests.setCreateBy(SecurityUtils.getUsername());
         return guestsMapper.insertGuests(guests);
     }
 
