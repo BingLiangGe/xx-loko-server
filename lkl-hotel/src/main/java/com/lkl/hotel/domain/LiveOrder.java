@@ -49,6 +49,14 @@ public class LiveOrder extends BaseEntity
     @Excel(name = "订单编号")
     private String code;
 
+    /** 原订单ID */
+    @Excel(name = "原订单ID")
+    private Long originalOrderId;
+
+    /** 是否被换房替代：0=否, 1=是 */
+    @Excel(name = "是否被换房替代")
+    private Integer isReplaced;
+
 
     public void setId(Long id) 
     {
@@ -120,6 +128,22 @@ public class LiveOrder extends BaseEntity
 
     public void setCode(String code) {
         this.code = code;
+    }
+
+    public Long getOriginalOrderId() {
+        return originalOrderId;
+    }
+
+    public void setOriginalOrderId(Long originalOrderId) {
+        this.originalOrderId = originalOrderId;
+    }
+
+    public Integer getIsReplaced() {
+        return isReplaced;
+    }
+
+    public void setIsReplaced(Integer isReplaced) {
+        this.isReplaced = isReplaced;
     }
 
     @Override

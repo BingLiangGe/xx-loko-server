@@ -2,7 +2,9 @@ package com.lkl.hotel.controller;
 
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
 
+import com.lkl.hotel.domain.DTO.ChangeRoomDTO;
 import com.lkl.hotel.domain.DTO.ExtendStayDTO;
 import com.lkl.hotel.domain.Guests;
 import com.lkl.hotel.domain.VO.LiveOrderVO;
@@ -165,5 +167,30 @@ public class LiveOrderController extends BaseController {
     public AjaxResult checkOut(@PathVariable Long orderId) {
         liveOrderService.checkOut(orderId);
         return AjaxResult.success("退房成功");
+    }
+
+    /**
+     * 退房操作
+     * @param guestId 客人ID
+     * @return
+     */
+    @GetMapping("/checkOutGuest/{guestId}")
+    @Log(title = "退房", businessType = BusinessType.UPDATE)
+    public AjaxResult checkOutGuest(@PathVariable Long guestId){
+        liveOrderService.checkOutGuest(guestId);
+        return AjaxResult.success("离店成功");
+    }
+
+    /**
+     * 换房操作
+     *
+     * @param dto 原订单ID + 新房间ID
+     * @return 成功/失败
+     */
+    @PostMapping("/changeRoom")
+    public AjaxResult changeRoom(@Valid @RequestBody ChangeRoomDTO dto) {
+        // 调用 Service 执行换房
+        liveOrderService.changeRoom(dto.getOldOrderId(), dto.getNewRoomId());
+        return AjaxResult.success("换房成功");
     }
 }

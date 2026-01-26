@@ -120,4 +120,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <!-- 查询是否存在未离店客人 -->
+    <select id="existsUncheckoutGuest" resultType="boolean">
+        SELECT EXISTS (
+                       SELECT 1
+                       FROM h_guests
+                       WHERE orderId = #{orderId}
+                         AND status != 2  -- 未离店（包括未到、已入住）
+      AND del_flag = '0'
+  )
+    </select>
 </mapper>

@@ -213,4 +213,111 @@ public class LiveOrderServiceImpl implements ILiveOrderService
 //        roomMapper.update(new Room().setCleanState("脏房"),
 //        new UpdateWrapper<Room>().eq("id", order.getRoomId()));
     }
+
+    /**
+     * 客人离店
+     * @param guestId 客人主键
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void checkOutGuest(Long guestId) {
+        Guests guest = guestsMapper.selectGuestsById(guestId);
+        if (guest == null || guest.getStatus() == 2) {
+            throw new ServiceException("客人不存在或已离店");
+        }
+
+        Date now=DateUtils.getNowDate() ;
+        // 更新该客人离店时间 & 状态
+        guest.setStatus(2);
+        guest.setLiveOutAt(now);
+        guest.setUpdateBy(SecurityUtils.getUsername());
+        guest.setUpdateTime(now);
+        guestsMapper.updateGuests(guest);
+
+        // 检查该订单下是否还有未离店的客人
+        boolean allCheckedOut = !guestsMapper.existsUncheckoutGuest(guest.getOrderId());
+
+        if (allCheckedOut) {
+            // 所有人都离店了 → 关闭订单
+            Long orderId=guest.getOrderId();
+            // 1. 查询入住单（校验是否存在、是否已退房）
+            LiveOrder order = liveOrderMapper.selectLiveOrderById(orderId);
+            if (order == null) {
+                throw new RuntimeException("入住单不存在");
+            }
+            if (order.getStatus() == 2) {
+                throw new RuntimeException("该订单已退房");
+            }
+
+            // 2. 更新入住单状态为“已退房”（假设 2=已退房）
+            LiveOrder updateOrder = new LiveOrder();
+            updateOrder.setId(orderId);
+            updateOrder.setStatus(2L); // 已退房
+            updateOrder.setLiveOutAt(now); // 实际退房时间
+            updateOrder.setUpdateBy(SecurityUtils.getUsername());
+            updateOrder.setUpdateTime(now);
+            liveOrderMapper.updateLiveOrder(updateOrder);
+
+            // 4. 更新房间状态为“脏房”
+            roomMapper.updateCleanStateToDirty(order.getRoomId());
+        }
+    }
+
+    /**
+     * 换房
+     * @param oldOrderId
+     * @param newRoomId
+     */
+    @Override
+    @Transactional
+    public void changeRoom(Long oldOrderId, Long newRoomId) {
+        // 1. 获取原订单 & 客人
+        LiveOrder oldOrder = liveOrderMapper.selectLiveOrderById(oldOrderId);
+        List<Guests> oldGuests = guestsMapper.selectByOrderId(oldOrderId);
+
+        Date now =new Date();
+        // 2. 标记原订单为“已换房”
+        oldOrder.setIsReplaced(1);
+        oldOrder.setStatus(2L);
+        oldOrder.setLiveOutAt(now);
+        oldOrder.setUpdateBy(SecurityUtils.getUsername());
+        oldOrder.setUpdateTime(now);
+        liveOrderMapper.updateLiveOrder(oldOrder);
+
+        // 2.2 更新房间状态为“脏房”
+        roomMapper.updateCleanStateToDirty(oldOrder.getRoomId());
+
+        // 3. 创建新订单
+        LiveOrder newOrder = new LiveOrder();
+        newOrder.setStoreId(oldOrder.getStoreId());
+        newOrder.setRoomId(newRoomId);
+        newOrder.setStatus(1L);
+        newOrder.setLiveInAt(oldOrder.getLiveInAt()); // 或沿用原入住时间？
+        newOrder.setLiveOutAt(oldOrder.getLiveOutAt()); // 续用原退房时间
+        newOrder.setOriginalOrderId(oldOrderId); // 关键：指向原单
+        newOrder.setCreateBy(SecurityUtils.getUsername());
+        newOrder.setCreateTime(now);
+        liveOrderMapper.insertLiveOrder(newOrder);
+
+        // 4. 复制客人信息
+        for (Guests g : oldGuests) {
+            Guests newGuest = new Guests();
+            newGuest.setOrderId(newOrder.getId());
+            newGuest.setName(g.getName());
+            newGuest.setPhone(g.getPhone());
+            newGuest.setIdNumber(g.getIdNumber());
+            newGuest.setIsMain(g.getIsMain());
+            newGuest.setStatus(1); // 已入住
+            newGuest.setLiveInAt(new Date());
+            newGuest.setCreateBy(SecurityUtils.getUsername());
+            newGuest.setCreateTime(now);
+            guestsMapper.insertGuests(newGuest);
+            //老的订单客人修改状态
+            g.setLiveOutAt(now);
+            g.setStatus(2);
+            g.setUpdateBy(SecurityUtils.getUsername());
+            g.setUpdateTime(now);
+            guestsMapper.updateGuests(g);
+        }
+    }
 }

@@ -65,4 +65,11 @@ public interface GuestsMapper
     // ✅ 自定义注解方法：根据订单ID查询所有关联客人
     @Select("SELECT * FROM h_guests WHERE orderId = #{orderId}")
     List<Guests> selectByOrderId(@Param("orderId") Long orderId);
+
+    /**
+     * 判断指定订单下是否存在未离店的客人（status != 2）
+     * @param orderId 订单ID
+     * @return true 表示还有人未离店，false 表示全部已离店
+     */
+    boolean existsUncheckoutGuest(@Param("orderId") Long orderId);
 }

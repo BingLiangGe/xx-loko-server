@@ -83,4 +83,19 @@ public interface ILiveOrderService
      * @return 结果
      */
     void checkOut(Long orderId);
+
+    /**
+     * 客人离店
+     *
+     * @param guestId 入住单主键
+     * @return 结果
+     */
+    public void checkOutGuest(Long guestId);
+
+    /**
+     * 换房
+     * @param oldOrderId
+     * @param newRoomId
+     */
+    public void changeRoom(Long oldOrderId, Long newRoomId);
 }
