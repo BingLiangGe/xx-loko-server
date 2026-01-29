@@ -54,6 +54,14 @@ public interface IRoomService
      * @return 房间集合
      */
     public List<RoomVO> selectRoomVOList(Room room);
+    /**
+     * 查询房间列表
+     *
+     * @param room 房间
+     * @return 房间
+     */
+    public List<RoomVO> selectAvailableRooms(Long storeId);
+
 
     /**
      * 新增房间

@@ -161,6 +161,49 @@
         AND o.del_flag = '0'                      -- 未逻辑删除
     </sql>
 
+    <!-- 查询空房的 SQL -->
+    <sql id="selectRoomVoWithEmpty">
+        SELECT
+        r.id AS roomId,
+        r.num AS roomNum,
+        r.store_id as roomStoreId,
+        r.build_id as roombuildId,
+        r.floor_id as roomFloorId,
+        r.type_id as roomTypeId,
+        r.nickNum AS nickNum,
+        r.status AS roomStatus,
+        r.device_id,
+        r.clean_state,
+        r.live_status,
+
+        s.id AS storeId,
+        s.name AS storeName,
+
+        b.id AS buildId,
+        b.name AS buildName,
+
+        f.id AS floorId,
+        f.name AS floorName,
+
+        rt.id AS typeId,
+        rt.name AS typeName,
+
+        o.id AS orderId,
+        o.live_in_at,
+        o.live_out_at,
+        o.status AS orderStatus
+
+        FROM h_room r
+        LEFT JOIN h_store s ON r.store_id = s.id
+        LEFT JOIN h_build b ON r.build_id = b.id
+        LEFT JOIN h_floor f ON r.floor_id = f.id
+        LEFT JOIN h_room_type rt ON r.type_id = rt.id
+        LEFT JOIN h_live_order o ON r.id = o.room_id
+        AND o.status = 1          <!-- 只关联“入住中”的订单 -->
+        AND o.is_replaced = 0     <!-- 排除已被换房的订单 -->
+        AND o.del_flag = '0'
+    </sql>
+
     <!-- 查询带有酒店、楼栋、楼层、类型名称 SQL -->
     <sql id="selectRoomVo2">
         SELECT
@@ -197,6 +240,18 @@
             <if test="status != null and status != ''">AND r.status = #{status}</if>
             <if test="cleanState != null and cleanState != ''">AND r.clean_state = #{cleanState}</if>
             <!-- 注意：liveStatus 是计算字段，通常不直接存，而是由是否有 order 决定 -->
+        </where>
+        ORDER BY r.nickNum
+    </select>
+
+    <!-- 新增：查询空房列表（用于换房） -->
+    <select id="selectAvailableRooms" parameterType="Long" resultMap="RoomVOResult">
+        <include refid="selectRoomVoWithEmpty"/>
+        <where>
+            r.store_id = #{storeId}
+            AND r.status = '1'        <!-- 启用状态 -->
+            AND r.del_flag = '0'      <!-- 未删除 -->
+            AND o.id IS NULL          <!-- 没有有效入住订单 -->
         </where>
         ORDER BY r.nickNum
     </select>
@@ -351,4 +406,9 @@
             #{id}
         </foreach>
     </delete>
+
+    <!-- 获取房间号 -->
+    <select id="selectRoomNoById" resultType="string">
+        SELECT nickNum FROM h_room WHERE id = #{roomId}
+    </select>
 </mapper>

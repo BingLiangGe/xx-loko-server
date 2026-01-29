@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.hotel.mapper.OperationLogMapper">
+    
+    <resultMap type="OperationLog" id="OperationLogResult">
+        <result property="id"    column="id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="operatorName"    column="operator_name"    />
+        <result property="operationType"    column="operation_type"    />
+        <result property="operationDesc"    column="operation_desc"    />
+        <result property="businessData"    column="business_data"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectOperationLogVo">
+        select id, order_id, operator_id, operator_name, operation_type, operation_desc, business_data, create_time from h_operation_log
+    </sql>
+
+    <select id="selectOperationLogList" parameterType="OperationLog" resultMap="OperationLogResult">
+        <include refid="selectOperationLogVo"/>
+        <where>  
+            <if test="orderId != null "> and order_id = #{orderId}</if>
+            <if test="operatorId != null "> and operator_id = #{operatorId}</if>
+            <if test="operatorName != null  and operatorName != ''"> and operator_name like concat('%', #{operatorName}, '%')</if>
+            <if test="operationType != null  and operationType != ''"> and operation_type = #{operationType}</if>
+            <if test="operationDesc != null  and operationDesc != ''"> and operation_desc = #{operationDesc}</if>
+            <if test="businessData != null  and businessData != ''"> and business_data = #{businessData}</if>
+        </where>
+    </select>
+    
+    <select id="selectOperationLogById" parameterType="Long" resultMap="OperationLogResult">
+        <include refid="selectOperationLogVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertOperationLog" parameterType="OperationLog" useGeneratedKeys="true" keyProperty="id">
+        insert into h_operation_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">order_id,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operatorName != null">operator_name,</if>
+            <if test="operationType != null and operationType != ''">operation_type,</if>
+            <if test="operationDesc != null and operationDesc != ''">operation_desc,</if>
+            <if test="businessData != null">business_data,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">#{orderId},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operatorName != null">#{operatorName},</if>
+            <if test="operationType != null and operationType != ''">#{operationType},</if>
+            <if test="operationDesc != null and operationDesc != ''">#{operationDesc},</if>
+            <if test="businessData != null">#{businessData},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateOperationLog" parameterType="OperationLog">
+        update h_operation_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="operatorName != null">operator_name = #{operatorName},</if>
+            <if test="operationType != null and operationType != ''">operation_type = #{operationType},</if>
+            <if test="operationDesc != null and operationDesc != ''">operation_desc = #{operationDesc},</if>
+            <if test="businessData != null">business_data = #{businessData},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteOperationLogById" parameterType="Long">
+        delete from h_operation_log where id = #{id}
+    </delete>
+
+    <delete id="deleteOperationLogByIds" parameterType="String">
+        delete from h_operation_log where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -79,6 +79,17 @@ public class RoomController extends BaseController
         return  AjaxResult.success(list);
     }
 
+    /**
+     * 获取空闲房间
+     * @param storeId
+     * @return
+     */
+    @GetMapping("/listEmptyRoom/{storeId}")
+    public AjaxResult listEmpty(@PathVariable("storeId") Long storeId){
+        List<RoomVO> list = roomService.selectAvailableRooms(storeId);
+        return  AjaxResult.success(list);
+    }
+
 
 
     /**

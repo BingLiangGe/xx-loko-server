@@ -57,6 +57,13 @@ public interface RoomMapper
     public List<RoomVO> selectRoomVOList(Room room);
 
     /**
+     * 获取空闲房
+     * @param storeId
+     * @return
+     */
+    public List<RoomVO>  selectAvailableRooms(@Param("storeId")Long storeId);
+
+    /**
      * 新增房间
      * 
      * @param room 房间
@@ -110,6 +117,13 @@ public interface RoomMapper
 
     @Update("UPDATE h_room SET clean_state = #{cleanState} WHERE id = #{roomId}")
     void cleaned(@Param("roomId") Long roomId,@Param("cleanState") String cleanState);
+
+    /**
+     * 获取房间号
+     * @param roomId
+     * @return
+     */
+    String selectRoomNoById(@Param("roomId") Long roomId);
 
 
 }

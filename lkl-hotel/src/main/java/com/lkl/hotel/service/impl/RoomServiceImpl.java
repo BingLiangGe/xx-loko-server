@@ -24,6 +24,8 @@ import com.lkl.hotel.domain.DTO.RoomDTO;
 import com.lkl.hotel.domain.VO.RoomVO;
 import com.lkl.hotel.domain.VO.RoomVO2;
 import com.lkl.hotel.mapper.*;
+import com.lkl.hotel.service.IOperationLogService;
+import com.lkl.hotel.utils.OperationType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,6 +66,8 @@ public class RoomServiceImpl implements IRoomService
     private FloorMapper floorMapper; // 楼层Mapper
     @Autowired
     private RoomTypeMapper typeMapper; // 房型Mapper
+    @Autowired
+    private IOperationLogService operationLogService;
 
     /**
      * 查询房间
@@ -126,6 +130,20 @@ public class RoomServiceImpl implements IRoomService
         List<RoomVO> list=roomMapper.selectRoomVOList(room);
         return list;
     }
+
+    /**
+     * 查询房间列表
+     *
+     * @param room 房间
+     * @return 房间
+     */
+    @Override
+    public List<RoomVO> selectAvailableRooms(Long storeId)
+    {
+        List<RoomVO> list=roomMapper.selectAvailableRooms(storeId);
+        return list;
+    }
+
 
     /**
      * 新增房间
@@ -194,6 +212,10 @@ public class RoomServiceImpl implements IRoomService
             guests.setCreateTime(DateUtils.getNowDate());
             guests.setCreateBy(SecurityUtils.getUsername());
              guestsMapper.insertGuests(guests);
+
+            // 创建订单日志
+            operationLogService.saveLog(order.getId(), OperationType.CREATE.name(), "创建入住单成功，新增入住人："+guests.getName());
+
 
         } catch (Exception e) {
             String msg = "<br/>" + orderDTO.getRoomId() + "房入住办理失败";

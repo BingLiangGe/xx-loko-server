@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 import com.lkl.common.utils.DateUtils;
 import com.lkl.common.utils.SecurityUtils;
+import com.lkl.hotel.service.IOperationLogService;
+import com.lkl.hotel.utils.OperationType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.lkl.hotel.mapper.GuestsMapper;
@@ -21,6 +23,8 @@ public class GuestsServiceImpl implements IGuestsService
 {
     @Autowired
     private GuestsMapper guestsMapper;
+    @Autowired
+    private IOperationLogService operationLogService;
 
     /**
      * 查询入住人（客人）
@@ -60,6 +64,7 @@ public class GuestsServiceImpl implements IGuestsService
         guests.setStatus(1);
         guests.setCreateTime(now);
         guests.setCreateBy(SecurityUtils.getUsername());
+        operationLogService.saveLog(guests.getOrderId(), OperationType.ADD_GUEST.name(), "新增同住人:"+guests.getName());
         return guestsMapper.insertGuests(guests);
     }
 

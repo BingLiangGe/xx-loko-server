@@ -11,12 +11,12 @@ import com.lkl.hotel.domain.Guests;
 import com.lkl.hotel.domain.OrderGuest;
 import com.lkl.hotel.domain.RoomExtension;
 import com.lkl.hotel.domain.VO.LiveOrderVO;
-import com.lkl.hotel.mapper.GuestsMapper;
-import com.lkl.hotel.mapper.RoomExtensionMapper;
-import com.lkl.hotel.mapper.RoomMapper;
+import com.lkl.hotel.mapper.*;
+import com.lkl.hotel.service.IOperationLogService;
+import com.lkl.hotel.utils.OperationType;
+import org.apache.poi.ss.usermodel.DataFormat;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.lkl.hotel.mapper.LiveOrderMapper;
 import com.lkl.hotel.domain.LiveOrder;
 import com.lkl.hotel.service.ILiveOrderService;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +41,9 @@ public class LiveOrderServiceImpl implements ILiveOrderService
 
     @Autowired
     private RoomMapper roomMapper;
+
+    @Autowired
+    private IOperationLogService operationLogService;
 
     /**
      * 查询入住单
@@ -145,7 +148,7 @@ public class LiveOrderServiceImpl implements ILiveOrderService
             throw new ServiceException("房间不匹配");
         }
 
-        // 3. 创建续房记录（status=1 直接生效）
+        // 3. 创建续房记录（status=1 直接生效）,用于与小程序客户端对接
         RoomExtension extend = new RoomExtension();
         extend.setHotelId(order.getStoreId());
         extend.setOrderId(dto.getOrderId());
@@ -166,6 +169,9 @@ public class LiveOrderServiceImpl implements ILiveOrderService
         order.setUpdateTime(new Date());
         order.setUpdateBy(SecurityUtils.getUsername());
         liveOrderMapper.updateLiveOrder(order);
+
+        //续房操作日志
+        operationLogService.saveLog(order.getId(), OperationType.EXTEND.toString(),"新退房时间为："+DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS,order.getLiveOutAt()));
 
     }
 
@@ -212,6 +218,9 @@ public class LiveOrderServiceImpl implements ILiveOrderService
         //使用 MyBatis-Plus
 //        roomMapper.update(new Room().setCleanState("脏房"),
 //        new UpdateWrapper<Room>().eq("id", order.getRoomId()));
+
+        //退房操作日志
+        operationLogService.saveLog(order.getId(), OperationType.CHECKOUT.toString(),"退房时间为："+order.getLiveOutAt());
     }
 
     /**
@@ -234,17 +243,22 @@ public class LiveOrderServiceImpl implements ILiveOrderService
         guest.setUpdateTime(now);
         guestsMapper.updateGuests(guest);
 
+        Long orderId=guest.getOrderId();
+        // 1. 查询入住单（校验是否存在、是否已退房）
+        LiveOrder order = liveOrderMapper.selectLiveOrderById(orderId);
+        // 所有人都离店了 → 关闭订单
+        if (order == null) {
+            throw new RuntimeException("入住单不存在");
+        }
+        //离店操作日志
+        operationLogService.saveLog(guest.getOrderId(), OperationType.REMOVE_GUEST.toString(),"客人："+guest.getName()+"离店，离店时间为："+now);
+
+
         // 检查该订单下是否还有未离店的客人
         boolean allCheckedOut = !guestsMapper.existsUncheckoutGuest(guest.getOrderId());
 
         if (allCheckedOut) {
-            // 所有人都离店了 → 关闭订单
-            Long orderId=guest.getOrderId();
-            // 1. 查询入住单（校验是否存在、是否已退房）
-            LiveOrder order = liveOrderMapper.selectLiveOrderById(orderId);
-            if (order == null) {
-                throw new RuntimeException("入住单不存在");
-            }
+
             if (order.getStatus() == 2) {
                 throw new RuntimeException("该订单已退房");
             }
@@ -260,6 +274,9 @@ public class LiveOrderServiceImpl implements ILiveOrderService
 
             // 4. 更新房间状态为“脏房”
             roomMapper.updateCleanStateToDirty(order.getRoomId());
+
+            //退房操作日志
+            operationLogService.saveLog(order.getId(), OperationType.CHECKOUT.toString(),"退房时间为："+order.getLiveOutAt());
         }
     }
 
@@ -299,6 +316,7 @@ public class LiveOrderServiceImpl implements ILiveOrderService
         newOrder.setCreateTime(now);
         liveOrderMapper.insertLiveOrder(newOrder);
 
+
         // 4. 复制客人信息
         for (Guests g : oldGuests) {
             Guests newGuest = new Guests();
@@ -319,5 +337,24 @@ public class LiveOrderServiceImpl implements ILiveOrderService
             g.setUpdateTime(now);
             guestsMapper.updateGuests(g);
         }
+
+        //换房操作日志
+        String oldRoomNo = roomMapper.selectRoomNoById(oldOrder.getRoomId()); // 👈 获取真实房号
+        String newRoomNo = roomMapper.selectRoomNoById(newRoomId);
+        // 如果需要审计原订单，可额外记一条（但非必须）
+        operationLogService.saveLog(oldOrder.getId(), OperationType.TRANSFER.name(), "已换房至 " + newRoomNo);
+
+        // ✅【关键】只记录一条换房日志，关联到 NEW ORDER（当前有效单）
+        String desc = String.format(
+                "从 %s 房间换至 %s 房间（原订单号：%s）",
+                oldRoomNo, newRoomNo, oldOrder.getCode()
+        );
+        operationLogService.saveLog(
+                newOrder.getId(),          // 👈 记在新订单下！用户查新单能看到
+                OperationType.TRANSFER.name(),
+                desc
+        );
+
+
     }
 }
