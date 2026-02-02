@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.hotel.mapper.MessageMapper">
+    
+    <resultMap type="Message" id="MessageResult">
+        <result property="id"    column="id"    />
+        <result property="requestId"    column="request_id"    />
+        <result property="storeId"    column="store_id"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="phone"    column="phone"    />
+        <result property="title"    column="title"    />
+        <result property="content"    column="content"    />
+        <result property="createTime"    column="createTime"    />
+        <result property="type"    column="type"    />
+        <result property="status"    column="status"    />
+        <result property="targetRole"    column="target_role"    />
+    </resultMap>
+
+    <sql id="selectMessageVo">
+        select id, request_id, store_id, order_id, phone, title, content, createTime, type, status, target_role from h_message
+    </sql>
+
+    <select id="selectMessageList" parameterType="Message" resultMap="MessageResult">
+        <include refid="selectMessageVo"/>
+        <where>  
+            <if test="requestId != null "> and request_id = #{requestId}</if>
+            <if test="storeId != null "> and store_id = #{storeId}</if>
+            <if test="orderId != null "> and order_id = #{orderId}</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="title != null  and title != ''"> and title = #{title}</if>
+            <if test="content != null  and content != ''"> and content = #{content}</if>
+            <if test="createTime != null "> and createTime = #{createTime}</if>
+            <if test="type != null "> and type = #{type}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="targetRole != null  and targetRole != ''"> and target_role = #{targetRole}</if>
+        </where>
+    </select>
+    
+    <select id="selectMessageById" parameterType="Long" resultMap="MessageResult">
+        <include refid="selectMessageVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertMessage" parameterType="Message" useGeneratedKeys="true" keyProperty="id">
+        insert into h_message
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="requestId != null">request_id,</if>
+            <if test="storeId != null">store_id,</if>
+            <if test="orderId != null">order_id,</if>
+            <if test="phone != null">phone,</if>
+            <if test="title != null">title,</if>
+            <if test="content != null">content,</if>
+            <if test="createTime != null">createTime,</if>
+            <if test="type != null">type,</if>
+            <if test="status != null">status,</if>
+            <if test="targetRole != null">target_role,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="requestId != null">#{requestId},</if>
+            <if test="storeId != null">#{storeId},</if>
+            <if test="orderId != null">#{orderId},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="title != null">#{title},</if>
+            <if test="content != null">#{content},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="type != null">#{type},</if>
+            <if test="status != null">#{status},</if>
+            <if test="targetRole != null">#{targetRole},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMessage" parameterType="Message">
+        update h_message
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="requestId != null">request_id = #{requestId},</if>
+            <if test="storeId != null">store_id = #{storeId},</if>
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="createTime != null">createTime = #{createTime},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="targetRole != null">target_role = #{targetRole},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMessageById" parameterType="Long">
+        delete from h_message where id = #{id}
+    </delete>
+
+    <delete id="deleteMessageByIds" parameterType="String">
+        delete from h_message where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 获取未读数量 -->
+    <select id="countUnreadRequests" resultType="int">
+        SELECT COUNT(*)
+        FROM h_message
+        WHERE store_id = #{hotelId}
+          AND status = 0
+    </select>
+
+    <!-- 获取待处理申请列表 -->
+    <select id="selectPendingRequests" resultType="com.lkl.hotel.domain.VO.MessageVO">
+        SELECT
+            m.id,
+            m.request_id as requestId,
+            m.store_id as storeId,
+            m.order_id as orderId,
+            m.phone,
+            m.title,
+            m.content,
+            m.createTime,
+            m.type,
+            m.status,
+            m.target_role as targetRole,
+            o.room_id as roomId,
+            o.code as orderCode,
+            r.nickNum
+        FROM h_message m
+            left JOIN h_live_order o on m.order_id=o.id and o.del_flag=0
+            left join h_room r on o.room_id=r.id and r.del_flag=0
+        <where>
+            m.status = 0
+            <!-- 按门店ID查询 -->
+            <if test="storeId != null and storeId != 0">
+                AND m.store_id = #{storeId}
+            </if>
+            <!-- 按订单号查询（模糊 or 精确）-->
+            <if test="orderCode != null and orderCode != ''">
+                AND o.code LIKE CONCAT('%', #{orderCode}, '%')
+            </if>
+
+            <!-- 按房间号（nickNum）查询 -->
+            <if test="nickNum != null and nickNum != ''">
+                AND r.nickNum LIKE CONCAT('%', #{nickNum}, '%')
+            </if>
+
+            <!-- 信息类型-->
+            <if test="type != null and type != 0">
+                AND m.type = #{type}
+            </if>
+
+            <!-- 按时间范围（可选）-->
+            <if test="beginTime != null and beginTime != ''">
+                AND m.createTime >= #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND m.createTime &lt;= #{endTime}
+            </if>
+        </where>
+
+        ORDER BY m.createtime DESC
+    </select>
+
+
+
+</mapper>

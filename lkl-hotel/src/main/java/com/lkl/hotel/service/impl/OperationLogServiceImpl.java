@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 import com.lkl.common.utils.DateUtils;
 import com.lkl.common.utils.SecurityUtils;
+import com.lkl.hotel.domain.DTO.OperationLogQueryDTO;
+import com.lkl.hotel.domain.VO.OperationLogVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.lkl.hotel.mapper.OperationLogMapper;
@@ -44,6 +46,15 @@ public class OperationLogServiceImpl implements IOperationLogService
     public List<OperationLog> selectOperationLogList(OperationLog operationLog)
     {
         return operationLogMapper.selectOperationLogList(operationLog);
+    }
+
+    /**
+     * 获取操作日志
+     * @param dto
+     * @return
+     */
+    public List<OperationLogVO> selectOperationLogVOList(OperationLogQueryDTO dto) {
+        return operationLogMapper.selectOperationLogVOList(dto);
     }
 
     /**

@@ -82,4 +82,61 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <!-- OperationLogMapper.xml -->
+    <select id="selectOperationLogVOList" resultType="com.lkl.hotel.domain.VO.OperationLogVO">
+        SELECT
+        log.id,
+        o.store_id AS storeId,
+        '' AS storeName, <!-- 如果没有 h_store 表，前端可忽略或后续补 -->
+        log.order_id AS orderId,
+        o.code AS orderCode,
+        r.id AS roomId,
+        r.nickNum,
+        log.operator_id AS operatorId,
+        log.operator_name AS operatorName,
+        log.operation_type AS operationType,
+        log.operation_desc AS operationDesc,
+        log.business_data AS businessData,
+        log.create_time AS createTime
+        FROM h_operation_log log
+        LEFT JOIN h_live_order o ON log.order_id = o.id AND o.del_flag = '0'
+        LEFT JOIN h_room r ON o.room_id = r.id AND r.del_flag = '0'
+        <where>
+            <!-- 按门店ID查询 -->
+            <if test="storeId != null and storeId != 0">
+                AND o.store_id = #{storeId}
+            </if>
+
+            <!-- 按订单号查询（模糊 or 精确）-->
+            <if test="orderCode != null and orderCode != ''">
+                AND o.code LIKE CONCAT('%', #{orderCode}, '%')
+            </if>
+
+            <!-- 按房间号（nickNum）查询 -->
+            <if test="nickNum != null and nickNum != ''">
+                AND r.nickNum LIKE CONCAT('%', #{nickNum}, '%')
+            </if>
+
+            <!-- 按房间ID查询（可选）-->
+            <if test="roomId != null and roomId != 0">
+                AND r.id = #{roomId}
+            </if>
+
+            <!-- 按操作类型查询（可选）-->
+            <if test="operationType != null and operationType != ''">
+                AND log.operation_type = #{operationType}
+            </if>
+
+            <!-- 按时间范围（可选）-->
+            <if test="beginTime != null and beginTime != ''">
+                AND log.create_time >= #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND log.create_time &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY log.create_time DESC
+    </select>
+
 </mapper>

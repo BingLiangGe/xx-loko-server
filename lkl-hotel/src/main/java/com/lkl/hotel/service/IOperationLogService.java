@@ -2,6 +2,8 @@ package com.lkl.hotel.service;
 
 import java.util.List;
 import com.lkl.hotel.domain.OperationLog;
+import com.lkl.hotel.domain.DTO.OperationLogQueryDTO;
+import com.lkl.hotel.domain.VO.OperationLogVO;
 
 /**
  * 入住订单操作日志Service接口
@@ -26,6 +28,14 @@ public interface IOperationLogService
      * @return 入住订单操作日志集合
      */
     public List<OperationLog> selectOperationLogList(OperationLog operationLog);
+
+    /**
+     * 查询入住订单操作日志列表
+     *
+     * @param dto 入住订单操作日志
+     * @return 入住订单操作日志集合
+     */
+    public List<OperationLogVO> selectOperationLogVOList(OperationLogQueryDTO dto);
 
     /**
      * 新增入住订单操作日志

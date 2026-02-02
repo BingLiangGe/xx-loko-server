@@ -1,12 +1,16 @@
 package com.lkl.hotel.service.impl;
 
 import java.util.List;
+
+import com.lkl.common.exception.ServiceException;
 import com.lkl.common.utils.DateUtils;
+import com.lkl.hotel.domain.VO.RoomExtensionPendingVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.lkl.hotel.mapper.RoomExtensionMapper;
 import com.lkl.hotel.domain.RoomExtension;
 import com.lkl.hotel.service.IRoomExtensionService;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 续房Service业务层处理
@@ -92,5 +96,41 @@ public class RoomExtensionServiceImpl implements IRoomExtensionService
     public int deleteRoomExtensionById(Long id)
     {
         return roomExtensionMapper.deleteRoomExtensionById(id);
+    }
+
+
+
+    /**
+     * 审核通过
+     * @param requestId
+     * @param operatorId
+     */
+    @Transactional
+    public void approveRequest(Long requestId, Long operatorId) {
+        int updated = roomExtensionMapper.approveRequest(requestId, operatorId);
+        if (updated == 0) {
+            throw new RuntimeException("申请已处理或不存在");
+        }
+        // TODO: 可选 - 更新 h_message.status = 1
+        // TODO: 可选 - 写入 h_operation_log
+        // TODO: 可选 - 执行业务逻辑（如延长订单）
+    }
+
+    /**
+     * 审核拒绝
+     * @param requestId
+     * @param operatorId
+     * @param reason
+     */
+    @Transactional
+    public void rejectRequest(Long requestId, Long operatorId, String reason) {
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new IllegalArgumentException("拒绝原因不能为空");
+        }
+        int updated = roomExtensionMapper.rejectRequest(requestId, operatorId, reason);
+        if (updated == 0) {
+            throw new RuntimeException("申请已处理或不存在");
+        }
+        // TODO: 同上，可更新消息状态、写日志等
     }
 }

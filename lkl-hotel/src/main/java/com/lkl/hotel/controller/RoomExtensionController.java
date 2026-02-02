@@ -1,17 +1,17 @@
 package com.lkl.hotel.controller;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
+
+import com.lkl.common.utils.SecurityUtils;
+import com.lkl.hotel.domain.DTO.RejectRequestDTO;
+import com.lkl.hotel.domain.VO.RoomExtensionPendingVO;
+import org.apache.commons.lang3.SystemUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.lkl.common.annotation.Log;
 import com.lkl.common.core.controller.BaseController;
 import com.lkl.common.core.domain.AjaxResult;
@@ -101,4 +101,32 @@ public class RoomExtensionController extends BaseController
     {
         return toAjax(roomExtensionService.deleteRoomExtensionByIds(ids));
     }
+
+
+    /**
+     * 审核通过
+     * @param requestId
+     * @return
+     */
+    @PostMapping("/{requestId}/approve")
+    public AjaxResult approveRequest(@PathVariable Long requestId) {
+        Long operatorId = SecurityUtils.getUserId();
+        roomExtensionService.approveRequest(requestId, operatorId);
+        return AjaxResult.success("操作成功");
+    }
+
+    /**
+     * 审核拒绝
+     * @param requestId
+     * @param dto
+     * @return
+     */
+    @PostMapping("/{requestId}/reject")
+    public AjaxResult rejectRequest(@PathVariable Long requestId,
+                                             @RequestBody RejectRequestDTO dto) {
+        Long operatorId =  SecurityUtils.getUserId();
+        roomExtensionService.rejectRequest(requestId, operatorId, dto.getReason());
+        return AjaxResult.success("操作成功");
+    }
+
 }

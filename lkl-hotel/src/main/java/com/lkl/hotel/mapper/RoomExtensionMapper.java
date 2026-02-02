@@ -2,6 +2,8 @@ package com.lkl.hotel.mapper;
 
 import java.util.List;
 import com.lkl.hotel.domain.RoomExtension;
+import com.lkl.hotel.domain.VO.RoomExtensionPendingVO;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 续房Mapper接口
@@ -58,4 +60,25 @@ public interface RoomExtensionMapper
      * @return 结果
      */
     public int deleteRoomExtensionByIds(Long[] ids);
+
+
+
+    /**
+     * 审核通过
+     * @param requestId
+     * @param operatorId
+     * @return
+     */
+    int approveRequest(@Param("requestId") Long requestId, @Param("operatorId") Long operatorId);
+
+    /**
+     * 审核拒绝
+     * @param requestId
+     * @param operatorId
+     * @param reason
+     * @return
+     */
+    int rejectRequest(@Param("requestId") Long requestId,
+                      @Param("operatorId") Long operatorId,
+                      @Param("reason") String reason);
 }

@@ -2,6 +2,8 @@ package com.lkl.hotel.service;
 
 import java.util.List;
 import com.lkl.hotel.domain.RoomExtension;
+import com.lkl.hotel.domain.VO.RoomExtensionPendingVO;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 续房Service接口
@@ -58,4 +60,23 @@ public interface IRoomExtensionService
      * @return 结果
      */
     public int deleteRoomExtensionById(Long id);
+
+
+    /**
+     * 审核通过
+     * @param requestId
+     * @param operatorId
+     */
+    @Transactional
+    public void approveRequest(Long requestId, Long operatorId);
+
+    /**
+     * 审核拒绝
+     * @param requestId
+     * @param operatorId
+     * @param reason
+     */
+    @Transactional
+    public void rejectRequest(Long requestId, Long operatorId, String reason);
+
 }
