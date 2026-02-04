@@ -61,14 +61,22 @@ public interface IRoomExtensionService
      */
     public int deleteRoomExtensionById(Long id);
 
+    /**
+     * 完结(更改申请表和消息表状态)
+     * @param requestId
+     * @param chatId
+     */
+    @Transactional
+    public void approve(Long requestId,Long chatId);
+
 
     /**
      * 审核通过
      * @param requestId
-     * @param operatorId
      */
     @Transactional
-    public void approveRequest(Long requestId, Long operatorId);
+    public void approveRequest(Long requestId);
+
 
     /**
      * 审核拒绝
@@ -77,6 +85,6 @@ public interface IRoomExtensionService
      * @param reason
      */
     @Transactional
-    public void rejectRequest(Long requestId, Long operatorId, String reason);
+    public void rejectRequest(Long requestId,String reason,Long chatId);
 
 }

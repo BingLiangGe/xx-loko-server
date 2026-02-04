@@ -112,8 +112,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="approveRequest">
         UPDATE h_room_extension
         SET status = 1,
-            processed_by = #{operatorId},
-            processed_at = NOW()
+            updateBy = #{updateBy},
+            updateTime = NOW()
         WHERE id = #{requestId}
           AND status = 0
     </update>
@@ -122,11 +122,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="rejectRequest">
         UPDATE h_room_extension
         SET status = 2,
-            processed_by = #{operatorId},
-            processed_at = NOW(),
-            reject_reason = #{reason}
+            updateBy = #{updateBy},
+            updateTime = #{updateTime},
+            params = #{paramsJson}
+
         WHERE id = #{requestId}
-          AND status = 0
     </update>
+<!--   AND status = 0-->
 
 </mapper>

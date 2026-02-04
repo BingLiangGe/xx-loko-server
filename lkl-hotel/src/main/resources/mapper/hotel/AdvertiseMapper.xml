@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.hotel.mapper.AdvertiseMapper">
+    
+    <resultMap type="Advertise" id="AdvertiseResult">
+        <result property="id"    column="id"    />
+        <result property="hotelId"    column="hotelId"    />
+        <result property="title"    column="title"    />
+        <result property="type"    column="type"    />
+        <result property="imageUrl"    column="imageUrl"    />
+        <result property="imagePath"    column="imagePath"    />
+        <result property="beginTime"    column="beginTime"    />
+        <result property="endTime"    column="endTime"    />
+        <result property="createTime"    column="createTime"    />
+    </resultMap>
+
+    <sql id="selectAdvertiseVo">
+        select id, hotelId, title, type, imageUrl, imagePath, beginTime, endTime, createTime from h_advertise
+    </sql>
+
+    <select id="selectAdvertiseList" parameterType="Advertise" resultMap="AdvertiseResult">
+        <include refid="selectAdvertiseVo"/>
+        <where>  
+            <if test="hotelId != null "> and hotelId = #{hotelId}</if>
+            <if test="title != null  and title != ''"> and title = #{title}</if>
+            <if test="type != null "> and type = #{type}</if>
+            <if test="imageUrl != null  and imageUrl != ''"> and imageUrl = #{imageUrl}</if>
+            <if test="imagePath != null  and imagePath != ''"> and imagePath = #{imagePath}</if>
+            <if test="beginTime != null "> and beginTime = #{beginTime}</if>
+            <if test="endTime != null "> and endTime = #{endTime}</if>
+            <if test="createTime != null "> and createTime = #{createTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectAdvertiseById" parameterType="Long" resultMap="AdvertiseResult">
+        <include refid="selectAdvertiseVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertAdvertise" parameterType="Advertise" useGeneratedKeys="true" keyProperty="id">
+        insert into h_advertise
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">hotelId,</if>
+            <if test="title != null">title,</if>
+            <if test="type != null">type,</if>
+            <if test="imageUrl != null">imageUrl,</if>
+            <if test="imagePath != null">imagePath,</if>
+            <if test="beginTime != null">beginTime,</if>
+            <if test="endTime != null">endTime,</if>
+            <if test="createTime != null">createTime,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">#{hotelId},</if>
+            <if test="title != null">#{title},</if>
+            <if test="type != null">#{type},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="imagePath != null">#{imagePath},</if>
+            <if test="beginTime != null">#{beginTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAdvertise" parameterType="Advertise">
+        update h_advertise
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="hotelId != null">hotelId = #{hotelId},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="imageUrl != null">imageUrl = #{imageUrl},</if>
+            <if test="imagePath != null">imagePath = #{imagePath},</if>
+            <if test="beginTime != null">beginTime = #{beginTime},</if>
+            <if test="endTime != null">endTime = #{endTime},</if>
+            <if test="createTime != null">createTime = #{createTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAdvertiseById" parameterType="Long">
+        delete from h_advertise where id = #{id}
+    </delete>
+
+    <delete id="deleteAdvertiseByIds" parameterType="String">
+        delete from h_advertise where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 删除某酒店所有广告图 -->
+    <delete id="deleteByHotelId" parameterType="long">
+        DELETE FROM h_advertise
+        WHERE hotelId = #{hotelId}
+    </delete>
+
+    <!-- 批量插入 -->
+    <insert id="insertBatch" parameterType="java.util.List">
+        INSERT INTO h_advertise (
+        hotelId,
+        title,
+        type,
+        imageUrl,
+        imagePath,
+        beginTime,
+        endTime,
+        createTime
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.hotelId},
+            #{item.title},
+            #{item.type},
+            #{item.imageUrl},
+            #{item.imagePath},
+            #{item.beginTime},
+            #{item.endTime},
+            NOW()
+            )
+        </foreach>
+    </insert>
+
+</mapper>

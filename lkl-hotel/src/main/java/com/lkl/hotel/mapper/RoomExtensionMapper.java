@@ -1,9 +1,11 @@
 package com.lkl.hotel.mapper;
 
+import java.util.Date;
 import java.util.List;
 import com.lkl.hotel.domain.RoomExtension;
 import com.lkl.hotel.domain.VO.RoomExtensionPendingVO;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
 
 /**
  * 续房Mapper接口
@@ -66,19 +68,22 @@ public interface RoomExtensionMapper
     /**
      * 审核通过
      * @param requestId
-     * @param operatorId
+     * @param updateBy
      * @return
      */
-    int approveRequest(@Param("requestId") Long requestId, @Param("operatorId") Long operatorId);
+    int approveRequest(@Param("requestId") Long requestId, @Param("updateBy") String updateBy);
 
     /**
      * 审核拒绝
      * @param requestId
-     * @param operatorId
-     * @param reason
+     * @param updateBy
+     *  @param updateTime
+     * @param paramsJson
      * @return
      */
     int rejectRequest(@Param("requestId") Long requestId,
-                      @Param("operatorId") Long operatorId,
-                      @Param("reason") String reason);
+                      @Param("updateBy") String updateBy,
+                      @Param("updateTime") Date updateTime,
+                      @Param("paramsJson") String paramsJson);
+
 }

@@ -1,10 +1,18 @@
 package com.lkl.hotel.service.impl;
 
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lkl.common.exception.ServiceException;
 import com.lkl.common.utils.DateUtils;
+import com.lkl.common.utils.SecurityUtils;
+import com.lkl.hotel.domain.ChatRecord;
 import com.lkl.hotel.domain.VO.RoomExtensionPendingVO;
+import com.lkl.hotel.mapper.ChatRecordMapper;
+import com.lkl.hotel.service.IChatRecordService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.lkl.hotel.mapper.RoomExtensionMapper;
@@ -23,6 +31,14 @@ public class RoomExtensionServiceImpl implements IRoomExtensionService
 {
     @Autowired
     private RoomExtensionMapper roomExtensionMapper;
+    @Autowired
+    private IChatRecordService chatRecordService;
+
+    @Autowired
+    private ObjectMapper objectMapper; // Spring Boot 自动配置的 Jackson
+
+    @Autowired
+    private ChatRecordMapper chatRecordMapper;
 
     /**
      * 查询续房
@@ -99,15 +115,27 @@ public class RoomExtensionServiceImpl implements IRoomExtensionService
     }
 
 
+    /**
+     * 完结(更改申请表和消息表状态)
+     * @param requestId
+     * @param chatId
+     */
+    @Transactional
+    public void approve(Long requestId,Long chatId){
+        //更改申请状态
+         this.approveRequest(requestId);
+        //更改消息表信息
+        chatRecordService.markMessageAsRead(chatId);
+    }
 
     /**
      * 审核通过
      * @param requestId
-     * @param operatorId
      */
     @Transactional
-    public void approveRequest(Long requestId, Long operatorId) {
-        int updated = roomExtensionMapper.approveRequest(requestId, operatorId);
+    public void approveRequest(Long requestId) {
+        String updateBy= SecurityUtils.getUsername();
+        int updated = roomExtensionMapper.approveRequest(requestId, updateBy);
         if (updated == 0) {
             throw new RuntimeException("申请已处理或不存在");
         }
@@ -116,21 +144,58 @@ public class RoomExtensionServiceImpl implements IRoomExtensionService
         // TODO: 可选 - 执行业务逻辑（如延长订单）
     }
 
+
     /**
      * 审核拒绝
      * @param requestId
-     * @param operatorId
      * @param reason
+     * @param chatId
      */
-    @Transactional
-    public void rejectRequest(Long requestId, Long operatorId, String reason) {
+    @Transactional(rollbackFor = Exception.class)
+    public void rejectRequest(Long requestId,String reason,Long chatId) {
         if (reason == null || reason.trim().isEmpty()) {
             throw new IllegalArgumentException("拒绝原因不能为空");
         }
-        int updated = roomExtensionMapper.rejectRequest(requestId, operatorId, reason);
-        if (updated == 0) {
-            throw new RuntimeException("申请已处理或不存在");
+        RoomExtension extend=roomExtensionMapper.selectRoomExtensionById(requestId);
+        if(extend==null){
+            throw new ServiceException("找不到该工单记录");
         }
+        Date now=new Date();
+        // 构建 params JSON 对象
+        Map<String, Object> params = new HashMap<>();
+        params.put("reason", reason);
+        params.put("operatorId", SecurityUtils.getUserId());
+        params.put("operatorName", SecurityUtils.getUsername());
+        params.put("rejectTime",DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS,now));
+        try
+        {
+            String paramsJson = objectMapper.writeValueAsString(params);
+            int updated = roomExtensionMapper.rejectRequest(requestId,SecurityUtils.getUsername(),now,paramsJson);
+            if (updated == 0) {
+                throw new RuntimeException("申请已处理或不存在");
+            }else{
+                //更改消息表信息
+                chatRecordService.markMessageAsRead(chatId);
+                // 发一条拒绝信息
+                ChatRecord record=new ChatRecord();
+                record.setText(reason);
+                record.setType(0);
+                record.setStatus(0);
+                record.setPhone(extend.getSubmitPhone());
+                record.setOrderId(extend.getOrderId());
+                record.setRequestId(extend.getId());
+                record.setHotelId(extend.getHotelId());
+                record.setMessageType(0);
+                record.setCreateBy(SecurityUtils.getUsername());
+                record.setCreateTime(new Date());
+                chatRecordMapper.insertChatRecord(record);
+            }
+
+
+        }catch (Exception e) {
+            throw new RuntimeException("保存拒绝记录失败", e);
+        }
+
         // TODO: 同上，可更新消息状态、写日志等
     }
 }

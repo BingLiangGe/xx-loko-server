@@ -18,6 +18,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
         <result property="remark"    column="remark"    />
+        <result property="originalOrderId"    column="original_order_id"    />
+        <result property="isReplaced"    column="is_replaced"    />
     </resultMap>
 
     <resultMap id="LiveOrderVOResult" type="com.lkl.hotel.domain.VO.LiveOrderVO">
@@ -32,6 +34,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
+        <result property="originalOrderId"    column="original_order_id"    />
+        <result property="isReplaced"    column="is_replaced"    />
 
         <association property="roomVO" javaType="com.lkl.hotel.domain.VO.RoomVO">
             <result property="id"    column="room_id"    />
@@ -48,7 +52,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectLiveOrderVo">
-        select id, code,store_id, room_id, status, live_in_at, live_out_at, del_flag, create_by, create_time, update_by, update_time, remark from h_live_order
+        select id, code,store_id, room_id, status, live_in_at, live_out_at, del_flag, create_by, create_time, update_by, update_time, remark,original_order_id,is_replaced from h_live_order
     </sql>
 
     <sql id="selectLiveOrderVoWithDetails">
@@ -108,6 +112,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
             <if test="remark != null">remark,</if>
+            <if test="originalOrderId != null">original_order_id,</if>
+            <if test="isReplaced != null">is_replaced,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -123,6 +129,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
             <if test="remark != null">#{remark},</if>
+            <if test="originalOrderId != null">#{originalOrderId},</if>
+            <if test="isReplaced != null">#{isReplaced},</if>
          </trim>
     </insert>
 
@@ -140,6 +148,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateBy != null">update_by = #{updateBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
             <if test="remark != null">remark = #{remark},</if>
+            <if test="originalOrderId != null">original_order_id = #{originalOrderId},</if>
+            <if test="isReplaced != null">is_replaced = #{isReplaced},</if>
         </trim>
         where id = #{id}
     </update>

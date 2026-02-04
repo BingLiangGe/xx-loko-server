@@ -1,6 +1,8 @@
 package com.lkl.framework.config;
 
 import javax.servlet.http.HttpServletRequest;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import com.lkl.common.utils.ServletUtils;
 
@@ -28,5 +30,12 @@ public class ServerConfig
         StringBuffer url = request.getRequestURL();
         String contextPath = request.getServletContext().getContextPath();
         return url.delete(url.length() - request.getRequestURI().length(), url.length()).append(contextPath).toString();
+    }
+
+    @Value("${ruoyi.fileAccessUrl}")
+    private String fileAccessUrl; // ← 推荐方式
+
+    public String getUrlEx() {
+        return fileAccessUrl;
     }
 }

@@ -12,6 +12,8 @@ public class ExtendStayDTO {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date extendStayTime; // 新退房时间
     private String remark;
+    private  Long workOrderId;//app申请续房记录ID（h_room_extension表）
+    private  Long chatId;//聊天信息ID，工单完成后，发一条信息
 
     public Long getOrderId() {
         return orderId;
@@ -51,5 +53,21 @@ public class ExtendStayDTO {
 
     public void setRemark(String remark) {
         this.remark = remark;
+    }
+
+    public Long getWorkOrderId() {
+        return workOrderId;
+    }
+
+    public void setWorkOrderId(Long workOrderId) {
+        this.workOrderId = workOrderId;
+    }
+
+    public Long getChatId() {
+        return chatId;
+    }
+
+    public void setChatId(Long chatId) {
+        this.chatId = chatId;
     }
 }

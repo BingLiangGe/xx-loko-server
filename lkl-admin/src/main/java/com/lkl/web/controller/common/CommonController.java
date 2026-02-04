@@ -1,5 +1,6 @@
 package com.lkl.web.controller.common;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import javax.servlet.http.HttpServletRequest;
@@ -8,10 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.lkl.common.config.RuoYiConfig;
 import com.lkl.common.constant.Constants;
@@ -91,6 +89,40 @@ public class CommonController
         }
         catch (Exception e)
         {
+            return AjaxResult.error(e.getMessage());
+        }
+    }
+
+    @PostMapping("/uploadEx")
+    public AjaxResult uploadFileEx(@RequestParam("file") MultipartFile file,
+                                   @RequestParam("hotelId") Long hotelId) throws Exception {
+        try {
+            if (hotelId == null || hotelId <= 0) {
+                return AjaxResult.error("酒店ID不能为空");
+            }
+
+            // 1. 基础上传路径（如 /home/ruoyi/upload）
+            String baseUploadPath = RuoYiConfig.getUploadPath();
+
+            // 2. 构建带酒店ID的子目录：store/hotel_{id}
+            String subDir = "store/" + hotelId;
+
+            // 3. 完整路径：/home/ruoyi/upload/store/hotel_29
+            String filePath = baseUploadPath + "/" + subDir;
+
+            // 4. 调用上传工具（FileUploadUtils 默认会追加 /yyyy/MM/dd/）
+            String fileName = FileUploadUtils.upload(filePath, file);
+
+            // 5. 构造公网URL（确保 serverConfig.getUrlEx() 返回公网地址）
+            String url = serverConfig.getUrlEx() + fileName;
+
+            return AjaxResult.success()
+                    .put("url", url)
+                    .put("fileName", fileName)
+                    .put("newFileName", FileUtils.getName(fileName))
+                    .put("originalFilename", file.getOriginalFilename());
+        } catch (Exception e) {
+            log.error("文件上传失败", e);
             return AjaxResult.error(e.getMessage());
         }
     }

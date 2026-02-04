@@ -6,10 +6,9 @@ import java.util.List;
 import com.lkl.common.exception.ServiceException;
 import com.lkl.common.utils.DateUtils;
 import com.lkl.common.utils.SecurityUtils;
+import com.lkl.hotel.domain.*;
+import com.lkl.hotel.domain.DTO.ChangeRoomDTO;
 import com.lkl.hotel.domain.DTO.ExtendStayDTO;
-import com.lkl.hotel.domain.Guests;
-import com.lkl.hotel.domain.OrderGuest;
-import com.lkl.hotel.domain.RoomExtension;
 import com.lkl.hotel.domain.VO.LiveOrderVO;
 import com.lkl.hotel.mapper.*;
 import com.lkl.hotel.service.IOperationLogService;
@@ -17,7 +16,6 @@ import com.lkl.hotel.utils.OperationType;
 import org.apache.poi.ss.usermodel.DataFormat;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.lkl.hotel.domain.LiveOrder;
 import com.lkl.hotel.service.ILiveOrderService;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +33,9 @@ public class LiveOrderServiceImpl implements ILiveOrderService
 
     @Autowired
     private RoomExtensionMapper roomExtensionMapper;
+
+    @Autowired
+    private ChatRecordMapper chatRecordMapper;
 
     @Autowired
     private GuestsMapper guestsMapper;
@@ -135,7 +136,7 @@ public class LiveOrderServiceImpl implements ILiveOrderService
      * 续住
      * @param dto
      */
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void continueStay(ExtendStayDTO dto) {
         // 1. 查询原订单
         LiveOrder order = liveOrderMapper.selectLiveOrderById(dto.getOrderId());
@@ -148,21 +149,9 @@ public class LiveOrderServiceImpl implements ILiveOrderService
             throw new ServiceException("房间不匹配");
         }
 
-        // 3. 创建续房记录（status=1 直接生效）,用于与小程序客户端对接
-        RoomExtension extend = new RoomExtension();
-        extend.setHotelId(order.getStoreId());
-        extend.setOrderId(dto.getOrderId());
-        extend.setRoomId(order.getRoomId());
-        extend.setBeginTime(order.getLiveInAt());
-        extend.setEndTime(order.getLiveOutAt());
-        extend.setExtendStayTime(dto.getExtendStayTime());
-        extend.setRemark(dto.getRemark());
-        extend.setStatus(1); // 前台续住直接生效
-        extend.setUpdateBy(SecurityUtils.getUsername());
-        extend.setUpdateTime(new Date());
-        extend.setCreateTime(new Date());
-
-        roomExtensionMapper.insertRoomExtension(extend);
+        //更改工单信息（如果app小程序有申请工单的话）
+        String txt="续房成功，请刷新查看信息";
+        this.updateWorkOrder(dto.getWorkOrderId(),dto.getChatId(),order.getLiveOutAt(),txt);
 
         // 4. 更新主订单退房时间
         order.setLiveOutAt(dto.getExtendStayTime());
@@ -282,18 +271,42 @@ public class LiveOrderServiceImpl implements ILiveOrderService
 
     /**
      * 换房
-     * @param oldOrderId
-     * @param newRoomId
+     * @param dto
      */
     @Override
-    @Transactional
-    public void changeRoom(Long oldOrderId, Long newRoomId) {
+    @Transactional(rollbackFor = Exception.class)
+    public void changeRoom(ChangeRoomDTO dto) {
+        Long oldOrderId=dto.getOldOrderId();
+        Long newRoomId=dto.getNewRoomId();
         // 1. 获取原订单 & 客人
         LiveOrder oldOrder = liveOrderMapper.selectLiveOrderById(oldOrderId);
         List<Guests> oldGuests = guestsMapper.selectByOrderId(oldOrderId);
 
+        Date oldLiveOutAt=oldOrder.getLiveOutAt();
+
         Date now =new Date();
-        // 2. 标记原订单为“已换房”
+        // 2. 创建新订单
+        LiveOrder newOrder = new LiveOrder();
+        newOrder.setStoreId(oldOrder.getStoreId());
+        newOrder.setRoomId(newRoomId);
+        newOrder.setStatus(1L);
+        newOrder.setLiveInAt(oldOrder.getLiveInAt()); // 或沿用原入住时间？
+        newOrder.setLiveOutAt(oldLiveOutAt); // 续用原退房时间
+        newOrder.setOriginalOrderId(oldOrderId); // 关键：指向原单
+        newOrder.setCreateBy(SecurityUtils.getUsername());
+        newOrder.setCreateTime(now);
+        liveOrderMapper.insertLiveOrder(newOrder);
+        Long liveId = newOrder.getId();
+        // 2.2 生成订单号（使用刚插入的 ID）
+        String code = "RZ" +
+                DateUtils.parseDateToStr("yyyyMMdd",now) +
+                String.format("%08d", liveId);
+
+        // 2.3 更新订单号
+        newOrder.setCode(code);
+        liveOrderMapper.updateOrderNoById(liveId, code); // 需要写这个 update 方法
+
+        // 3. 标记原订单为“已换房”
         oldOrder.setIsReplaced(1);
         oldOrder.setStatus(2L);
         oldOrder.setLiveOutAt(now);
@@ -301,20 +314,8 @@ public class LiveOrderServiceImpl implements ILiveOrderService
         oldOrder.setUpdateTime(now);
         liveOrderMapper.updateLiveOrder(oldOrder);
 
-        // 2.2 更新房间状态为“脏房”
+        // 3.2 更新房间状态为“脏房”
         roomMapper.updateCleanStateToDirty(oldOrder.getRoomId());
-
-        // 3. 创建新订单
-        LiveOrder newOrder = new LiveOrder();
-        newOrder.setStoreId(oldOrder.getStoreId());
-        newOrder.setRoomId(newRoomId);
-        newOrder.setStatus(1L);
-        newOrder.setLiveInAt(oldOrder.getLiveInAt()); // 或沿用原入住时间？
-        newOrder.setLiveOutAt(oldOrder.getLiveOutAt()); // 续用原退房时间
-        newOrder.setOriginalOrderId(oldOrderId); // 关键：指向原单
-        newOrder.setCreateBy(SecurityUtils.getUsername());
-        newOrder.setCreateTime(now);
-        liveOrderMapper.insertLiveOrder(newOrder);
 
 
         // 4. 复制客人信息
@@ -355,6 +356,60 @@ public class LiveOrderServiceImpl implements ILiveOrderService
                 desc
         );
 
+        //更改工单信息（如果app小程序有申请工单的话）
+        String txt="换房成功，请刷新查看信息";
+        this.updateWorkOrder(dto.getWorkOrderId(),dto.getChatId(),newOrder.getLiveOutAt(),txt);
 
+    }
+
+    /**
+     * 更新工单
+     * @param workOrderId 工单号id
+     * @param chatId  聊天记录的id
+     * @param extendStayTime 退房时间
+     * @param txt  完成工单的反馈信息
+     */
+    private  void updateWorkOrder(Long workOrderId,Long chatId,Date extendStayTime,String txt)
+    {
+        //  更改换房工单记录,用于与小程序客户端对接(假如有工单号)
+        if (workOrderId != null && workOrderId > 0) {
+            // 执行续房记录更新逻辑
+            RoomExtension extend=  roomExtensionMapper.selectRoomExtensionById(workOrderId);
+            // ✅ 关键：判断是否真的查到了数据
+            if(extend !=null){
+                extend.setStatus(1);
+                extend.setExtendStayTime(extendStayTime);
+                extend.setUpdateBy(SecurityUtils.getUsername());
+                extend.setUpdateTime(new Date());
+                int n= roomExtensionMapper.updateRoomExtension(extend);
+                if(n>0){
+                    // 3.2 工单审核通过，更改聊天表数据,用于与小程序客户端对接
+                    if (chatId != null && chatId > 0) {
+                        ChatRecord chat=chatRecordMapper.selectChatRecordById(chatId);
+                        //更新聊天表的信息
+                        if(chat !=null){
+                            chat.setStatus(1);
+                            chat.setUpdateBy(SecurityUtils.getUsername());
+                            chat.setUpdateTime(new Date());
+                            chatRecordMapper.updateChatRecord(chat);
+                        }
+                    }
+                    // 3.2 工单审核通过，聊天表插入一条数据,完成工单了，用于与小程序客户端对接
+                    ChatRecord record=new ChatRecord();
+                    record.setText(txt);
+                    record.setType(0);
+                    record.setStatus(0);
+                    record.setPhone(extend.getSubmitPhone());
+                    record.setOrderId(extend.getOrderId());
+                    record.setRequestId(extend.getId());
+                    record.setHotelId(extend.getHotelId());
+                    record.setMessageType(0);
+                    record.setCreateBy(SecurityUtils.getUsername());
+                    record.setCreateTime(new Date());
+                    chatRecordMapper.insertChatRecord(record);
+
+                }
+            }
+        }
     }
 }

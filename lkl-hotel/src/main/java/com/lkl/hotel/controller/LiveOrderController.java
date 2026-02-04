@@ -190,7 +190,7 @@ public class LiveOrderController extends BaseController {
     @PostMapping("/changeRoom")
     public AjaxResult changeRoom(@Valid @RequestBody ChangeRoomDTO dto) {
         // 调用 Service 执行换房
-        liveOrderService.changeRoom(dto.getOldOrderId(), dto.getNewRoomId());
+        liveOrderService.changeRoom(dto);
         return AjaxResult.success("换房成功");
     }
 }

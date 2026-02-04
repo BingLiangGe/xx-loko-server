@@ -7,6 +7,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.lkl.common.utils.SecurityUtils;
 import com.lkl.hotel.domain.DTO.RejectRequestDTO;
+import com.lkl.hotel.domain.DTO.extDto;
 import com.lkl.hotel.domain.VO.RoomExtensionPendingVO;
 import org.apache.commons.lang3.SystemUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -102,6 +103,17 @@ public class RoomExtensionController extends BaseController
         return toAjax(roomExtensionService.deleteRoomExtensionByIds(ids));
     }
 
+    /**
+     * 完结(更改申请表和消息表状态)
+     * @param dto
+     * @return
+     */
+    @PostMapping("/approve")
+    public AjaxResult approve(@RequestBody extDto dto) {
+        roomExtensionService.approve(dto.getRequestId(), dto.getChatId());
+        return AjaxResult.success("操作成功");
+    }
+
 
     /**
      * 审核通过
@@ -110,8 +122,7 @@ public class RoomExtensionController extends BaseController
      */
     @PostMapping("/{requestId}/approve")
     public AjaxResult approveRequest(@PathVariable Long requestId) {
-        Long operatorId = SecurityUtils.getUserId();
-        roomExtensionService.approveRequest(requestId, operatorId);
+        roomExtensionService.approveRequest(requestId);
         return AjaxResult.success("操作成功");
     }
 
@@ -124,8 +135,7 @@ public class RoomExtensionController extends BaseController
     @PostMapping("/{requestId}/reject")
     public AjaxResult rejectRequest(@PathVariable Long requestId,
                                              @RequestBody RejectRequestDTO dto) {
-        Long operatorId =  SecurityUtils.getUserId();
-        roomExtensionService.rejectRequest(requestId, operatorId, dto.getReason());
+        roomExtensionService.rejectRequest(requestId, dto.getReason(),dto.getChatId());
         return AjaxResult.success("操作成功");
     }
 

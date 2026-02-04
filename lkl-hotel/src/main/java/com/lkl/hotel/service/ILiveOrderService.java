@@ -2,9 +2,11 @@ package com.lkl.hotel.service;
 
 import java.util.List;
 
+import com.lkl.hotel.domain.DTO.ChangeRoomDTO;
 import com.lkl.hotel.domain.DTO.ExtendStayDTO;
 import com.lkl.hotel.domain.LiveOrder;
 import com.lkl.hotel.domain.VO.LiveOrderVO;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 入住单Service接口
@@ -74,6 +76,7 @@ public interface ILiveOrderService
      * 续住
      * @param dto
      */
+    @Transactional
     public void continueStay(ExtendStayDTO dto);
 
     /**
@@ -82,6 +85,7 @@ public interface ILiveOrderService
      * @param orderId 入住单主键
      * @return 结果
      */
+    @Transactional
     void checkOut(Long orderId);
 
     /**
@@ -90,12 +94,14 @@ public interface ILiveOrderService
      * @param guestId 入住单主键
      * @return 结果
      */
+    @Transactional
     public void checkOutGuest(Long guestId);
+
 
     /**
      * 换房
-     * @param oldOrderId
-     * @param newRoomId
+     * @param dto
      */
-    public void changeRoom(Long oldOrderId, Long newRoomId);
+    @Transactional
+    public void changeRoom(ChangeRoomDTO dto);
 }

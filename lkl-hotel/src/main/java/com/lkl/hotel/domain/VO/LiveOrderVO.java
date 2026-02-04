@@ -45,6 +45,14 @@ public class LiveOrderVO extends BaseEntity
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date liveOutAt;
 
+    /** 原订单ID */
+    @Excel(name = "原订单ID")
+    private Long originalOrderId;
+
+    /** 是否被换房替代：0=否, 1=是 */
+    @Excel(name = "是否被换房替代")
+    private Integer isReplaced;
+
     /** 入住人 */
     private List<Guests> livePersonCOList;
     public List<Guests> getLivePersonCOList() {
@@ -128,6 +136,19 @@ public class LiveOrderVO extends BaseEntity
         return liveOutAt;
     }
 
+    public Long getOriginalOrderId() {
+        return originalOrderId;
+    }
 
+    public void setOriginalOrderId(Long originalOrderId) {
+        this.originalOrderId = originalOrderId;
+    }
 
+    public Integer getIsReplaced() {
+        return isReplaced;
+    }
+
+    public void setIsReplaced(Integer isReplaced) {
+        this.isReplaced = isReplaced;
+    }
 }

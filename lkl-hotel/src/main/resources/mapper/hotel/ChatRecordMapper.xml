@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.hotel.mapper.ChatRecordMapper">
+    
+    <resultMap type="ChatRecord" id="ChatRecordResult">
+        <result property="id"    column="id"    />
+        <result property="requestId"    column="request_id"    />
+        <result property="hotelId"    column="hotelId"    />
+        <result property="orderId"    column="order_id"    />
+        <result property="type"    column="type"    />
+        <result property="text"    column="text"    />
+        <result property="createBy"    column="createBy"    />
+        <result property="createTime"    column="createTime"    />
+        <result property="phone"    column="phone"    />
+        <result property="updateBy"    column="updateBy"    />
+        <result property="updateTime"    column="updateTime"    />
+        <result property="contentArr1"    column="contentArr1"    />
+        <result property="status"    column="status"    />
+        <result property="messageType"    column="message_type"    />
+        <result property="arguments"    column="arguments"    />
+    </resultMap>
+
+    <sql id="selectChatRecordVo">
+        select id, request_id, hotelId, order_id, type, text, createBy,createTime, phone, updateBy, updateTime, contentArr1, status, message_type, arguments from h_chat_record
+    </sql>
+
+    <select id="selectChatRecordList" parameterType="ChatRecord" resultMap="ChatRecordResult">
+        <include refid="selectChatRecordVo"/>
+        <where>  
+            <if test="requestId != null "> and request_id = #{requestId}</if>
+            <if test="hotelId != null "> and hotelId = #{hotelId}</if>
+            <if test="orderId != null "> and order_id = #{orderId}</if>
+            <if test="type != null "> and type = #{type}</if>
+            <if test="text != null  and text != ''"> and text = #{text}</if>
+            <if test="createBy != null  and createBy != ''"> and createBy = #{createBy}</if>
+            <if test="createTime != null "> and createTime = #{createTime}</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="updateBy != null  and updateBy != ''"> and updateBy = #{updateBy}</if>
+            <if test="updateTime != null "> and updateTime = #{updateTime}</if>
+            <if test="contentArr1 != null  and contentArr1 != ''"> and contentArr1 = #{contentArr1}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="messageType != null "> and message_type = #{messageType}</if>
+        </where>
+    </select>
+    
+    <select id="selectChatRecordById" parameterType="Long" resultMap="ChatRecordResult">
+        <include refid="selectChatRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertChatRecord" parameterType="ChatRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into h_chat_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="requestId != null">request_id,</if>
+            <if test="hotelId != null">hotelId,</if>
+            <if test="orderId != null">order_id,</if>
+            <if test="type != null">type,</if>
+            <if test="text != null">text,</if>
+            <if test="createBy != null">createBy,</if>
+            <if test="createTime != null">createTime,</if>
+            <if test="phone != null">phone,</if>
+            <if test="updateBy != null">updateBy,</if>
+            <if test="updateTime != null">updateTime,</if>
+            <if test="contentArr1 != null">contentArr1,</if>
+            <if test="status != null">status,</if>
+            <if test="messageType != null">message_type,</if>
+            <if test="arguments != null">arguments,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="requestId != null">#{requestId},</if>
+            <if test="hotelId != null">#{hotelId},</if>
+            <if test="orderId != null">#{orderId},</if>
+            <if test="type != null">#{type},</if>
+            <if test="text != null">#{text},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="contentArr1 != null">#{contentArr1},</if>
+            <if test="status != null">#{status},</if>
+            <if test="messageType != null">#{messageType},</if>
+            <if test="arguments != null">#{arguments},</if>
+         </trim>
+    </insert>
+
+    <update id="updateChatRecord" parameterType="ChatRecord">
+        update h_chat_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="requestId != null">request_id = #{requestId},</if>
+            <if test="hotelId != null">hotelId = #{hotelId},</if>
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="text != null">text = #{text},</if>
+            <if test="createBy != null">createBy = #{createBy},</if>
+            <if test="createTime != null">createTime = #{createTime},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="updateBy != null">updateBy = #{updateBy},</if>
+            <if test="updateTime != null">updateTime = #{updateTime},</if>
+            <if test="contentArr1 != null">contentArr1 = #{contentArr1},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="messageType != null">message_type = #{messageType},</if>
+            <if test="arguments != null">arguments = #{arguments},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteChatRecordById" parameterType="Long">
+        delete from h_chat_record where id = #{id}
+    </delete>
+
+    <delete id="deleteChatRecordByIds" parameterType="String">
+        delete from h_chat_record where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 获取未读数量 -->
+    <select id="countUnreadRequests" resultType="int">
+        SELECT COUNT(*)
+        FROM h_chat_record
+        WHERE hotelId = #{hotelId}
+          AND status = 0
+          and type=1
+    </select>
+
+    <!-- 获取待处理申请列表 -->
+    <select id="selectPendingRequests" resultType="com.lkl.hotel.domain.VO.ChatRecordVO">
+        SELECT
+        m.id,
+        m.request_id as requestId,
+        m.hotelId,
+        m.hotelId as storeId,
+        m.order_id as orderId,
+        m.type,
+        m.text,
+        m.createBy,
+        m.createTime,
+        m.phone,
+        m.updateBy,
+        m.updateTime,
+        m.contentArr1,
+        m.status,
+        m.message_type as messageType,
+        m.arguments,
+        o.room_id as roomId,
+        o.code as orderCode,
+        e.type as applyType,
+        e.extendStayTime,
+        e.id as workOrderId,
+        r.nickNum
+        FROM h_chat_record m
+        left JOIN h_live_order o on m.order_id=o.id and o.del_flag=0
+        left join h_room r on o.room_id=r.id and r.del_flag=0
+        left join h_room_extension e on m.request_id=e.id
+        <where>
+            <!-- 是查全部还是查未读(0:未读，1已读) -->
+            <if test="status != null ">
+                AND m.status = #{status}
+            </if>
+            <!-- 按门店ID查询 -->
+            <if test="storeId != null ">
+                AND m.hotelId = #{storeId}
+            </if>
+            <!-- 按订单号查询（模糊 or 精确）-->
+            <if test="orderCode != null and orderCode != ''">
+                AND o.code LIKE CONCAT('%', #{orderCode}, '%')
+            </if>
+
+            <!-- 按房间号（nickNum）查询 -->
+            <if test="nickNum != null and nickNum != ''">
+                AND r.nickNum LIKE CONCAT('%', #{nickNum}, '%')
+            </if>
+
+            <!-- 是那方发的信息-->
+            <if test="type != null ">
+                AND m.type = #{type}
+            </if>
+
+            <!-- 信息类型-->
+            <if test="messageType != null ">
+                AND m.message_type = #{messageType}
+            </if>
+
+            <!-- 按时间范围（可选）-->
+            <if test="beginTime != null and beginTime != ''">
+                AND m.createTime >= #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND m.createTime &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY m.createtime DESC
+    </select>
+
+</mapper>
