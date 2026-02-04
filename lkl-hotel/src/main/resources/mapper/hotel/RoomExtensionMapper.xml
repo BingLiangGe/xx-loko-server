@@ -115,8 +115,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             updateBy = #{updateBy},
             updateTime = NOW()
         WHERE id = #{requestId}
-          AND status = 0
     </update>
+<!--    AND status = 0-->
 
     <!-- 审核拒绝 -->
     <update id="rejectRequest">

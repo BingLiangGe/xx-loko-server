@@ -6,6 +6,7 @@ import com.lkl.common.utils.DateUtils;
 import com.lkl.common.utils.SecurityUtils;
 import com.lkl.hotel.domain.DTO.ChatRecordDTO;
 import com.lkl.hotel.domain.DTO.MessageDTO;
+import com.lkl.hotel.domain.VO.ChatPhoneStatVO;
 import com.lkl.hotel.domain.VO.ChatRecordVO;
 import com.lkl.hotel.domain.VO.MessageVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -136,5 +137,15 @@ public class ChatRecordServiceImpl implements IChatRecordService
                 currentUser,
                 now
         );
+    }
+
+    /**
+     * 手机统计未读以及信息总量
+     * @param dto
+     * @return
+     */
+    public List<ChatPhoneStatVO> statChatByPhoneWithUnread(ChatRecordDTO dto){
+         List<ChatPhoneStatVO> list=chatRecordMapper.statChatByPhoneWithUnread(dto);
+         return  list;
     }
 }

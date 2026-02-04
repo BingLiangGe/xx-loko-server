@@ -165,11 +165,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="storeId != null ">
                 AND m.hotelId = #{storeId}
             </if>
+            <!-- 按订手机号查询（模糊 or 精确）-->
+            <if test="phone != null and phone != ''">
+                AND m.phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
             <!-- 按订单号查询（模糊 or 精确）-->
             <if test="orderCode != null and orderCode != ''">
                 AND o.code LIKE CONCAT('%', #{orderCode}, '%')
             </if>
-
+            <!-- 按订单号ID查询（ 精确）-->
+            <if test="orderId != null ">
+                AND m.order_id = #{orderId}
+            </if>
             <!-- 按房间号（nickNum）查询 -->
             <if test="nickNum != null and nickNum != ''">
                 AND r.nickNum LIKE CONCAT('%', #{nickNum}, '%')
@@ -194,6 +201,27 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             </if>
         </where>
         ORDER BY m.createtime DESC
+    </select>
+
+    <select id="statChatByPhoneWithUnread" resultType="com.lkl.hotel.domain.VO.ChatPhoneStatVO">
+        SELECT
+            phone,
+            COUNT(*) AS totalMessageCount,
+            SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) AS unreadCount,
+            MAX(createTime) AS lastMessageTime
+        FROM h_chat_record
+        <where>
+            hotelId = #{storeId}
+            AND phone IS NOT NULL
+            AND phone != ''
+            and type=1
+            <!-- 是否传入了订单id -->
+            <if test="orderId != null ">
+                AND order_id = #{orderId}
+            </if>
+        </where>
+        GROUP BY phone
+        ORDER BY lastMessageTime DESC
     </select>
 
 </mapper>

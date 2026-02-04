@@ -5,6 +5,7 @@ import java.util.List;
 import com.lkl.hotel.domain.ChatRecord;
 import com.lkl.hotel.domain.DTO.ChatRecordDTO;
 import com.lkl.hotel.domain.DTO.MessageDTO;
+import com.lkl.hotel.domain.VO.ChatPhoneStatVO;
 import com.lkl.hotel.domain.VO.ChatRecordVO;
 import com.lkl.hotel.domain.VO.MessageVO;
 import org.apache.ibatis.annotations.Param;
@@ -92,4 +93,11 @@ public interface ChatRecordMapper
             @Param("updateBy") String updateBy,
             @Param("updateTime") Date updateTime
     );
+
+    /**
+     * 手机统计未读以及信息总量
+     * @param dto
+     * @return
+     */
+    List<ChatPhoneStatVO> statChatByPhoneWithUnread(ChatRecordDTO dto);
 }

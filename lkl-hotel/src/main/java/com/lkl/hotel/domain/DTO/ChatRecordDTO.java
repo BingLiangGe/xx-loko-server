@@ -1,5 +1,7 @@
 package com.lkl.hotel.domain.DTO;
 
+import com.lkl.common.annotation.Excel;
+
 public class ChatRecordDTO {
     private Long storeId;
     private String orderCode;     // 订单号（模糊）
@@ -10,6 +12,9 @@ public class ChatRecordDTO {
     private String endTime;
     private String messageType;//消息类型
     private Integer status;//未读：0，已读：1
+    private Long orderId;//订单号ID
+    /** 客户手机号 */
+    private String phone;
 
     public Long getStoreId() {
         return storeId;
@@ -81,5 +86,21 @@ public class ChatRecordDTO {
 
     public void setStatus(Integer status) {
         this.status = status;
+    }
+
+    public Long getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 }

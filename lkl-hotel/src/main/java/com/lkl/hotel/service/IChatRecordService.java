@@ -4,6 +4,7 @@ import java.util.List;
 import com.lkl.hotel.domain.ChatRecord;
 import com.lkl.hotel.domain.DTO.ChatRecordDTO;
 import com.lkl.hotel.domain.DTO.MessageDTO;
+import com.lkl.hotel.domain.VO.ChatPhoneStatVO;
 import com.lkl.hotel.domain.VO.ChatRecordVO;
 import com.lkl.hotel.domain.VO.MessageVO;
 
@@ -82,4 +83,11 @@ public interface IChatRecordService
      * @param messageId
      */
     public void markMessageAsRead(Long messageId);
+
+    /**
+     * 手机统计未读以及信息总量
+     * @param dto
+     * @return
+     */
+    public List<ChatPhoneStatVO> statChatByPhoneWithUnread(ChatRecordDTO dto);
 }

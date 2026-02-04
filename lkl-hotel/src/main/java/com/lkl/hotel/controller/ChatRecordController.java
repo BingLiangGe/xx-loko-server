@@ -7,6 +7,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.lkl.hotel.domain.DTO.ChatRecordDTO;
 import com.lkl.hotel.domain.DTO.MessageDTO;
+import com.lkl.hotel.domain.VO.ChatPhoneStatVO;
 import com.lkl.hotel.domain.VO.ChatRecordVO;
 import com.lkl.hotel.domain.VO.MessageVO;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -137,5 +138,16 @@ public class ChatRecordController extends BaseController
     public AjaxResult markMessageAsRead(@RequestParam Long id){
         chatRecordService.markMessageAsRead(id);
         return AjaxResult.success("操作成功");
+    }
+
+    /**
+     * 手机统计未读以及信息总量
+     * @param dto
+     * @return
+     */
+    @PostMapping("/statbyphone")
+    public AjaxResult statChatByPhoneWithUnread(@RequestBody ChatRecordDTO dto){
+        List<ChatPhoneStatVO> list=chatRecordService.statChatByPhoneWithUnread(dto);
+        return AjaxResult.success(list);
     }
 }
