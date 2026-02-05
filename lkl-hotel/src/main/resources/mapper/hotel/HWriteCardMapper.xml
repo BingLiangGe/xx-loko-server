@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.hotel.mapper.HWriteCardMapper">
+    
+    <resultMap type="HWriteCard" id="HWriteCardResult">
+        <result property="id"    column="id"    />
+        <result property="hotelId"    column="hotelId"    />
+        <result property="deviceMac"    column="deviceMac"    />
+        <result property="hardwareVersion"    column="hardwareVersion"    />
+        <result property="softwareVersion"    column="softwareVersion"    />
+        <result property="updateTime"    column="updateTime"    />
+    </resultMap>
+
+    <sql id="selectHWriteCardVo">
+        select id, hotelId, deviceMac, hardwareVersion, softwareVersion, updateTime from h_write_card
+    </sql>
+
+    <select id="selectHWriteCardList" parameterType="HWriteCard" resultMap="HWriteCardResult">
+        <include refid="selectHWriteCardVo"/>
+        <where>  
+            <if test="hotelId != null "> and hotelId = #{hotelId}</if>
+            <if test="deviceMac != null  and deviceMac != ''"> and deviceMac = #{deviceMac}</if>
+            <if test="hardwareVersion != null  and hardwareVersion != ''"> and hardwareVersion = #{hardwareVersion}</if>
+            <if test="softwareVersion != null  and softwareVersion != ''"> and softwareVersion = #{softwareVersion}</if>
+            <if test="updateTime != null "> and updateTime = #{updateTime}</if>
+        </where>
+
+        order by updateTime desc
+    </select>
+    
+    <select id="selectHWriteCardById" parameterType="Long" resultMap="HWriteCardResult">
+        <include refid="selectHWriteCardVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertHWriteCard" parameterType="HWriteCard">
+        insert into h_write_card
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="hotelId != null">hotelId,</if>
+            <if test="deviceMac != null">deviceMac,</if>
+            <if test="hardwareVersion != null">hardwareVersion,</if>
+            <if test="softwareVersion != null">softwareVersion,</if>
+            <if test="updateTime != null">updateTime,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="hotelId != null">#{hotelId},</if>
+            <if test="deviceMac != null">#{deviceMac},</if>
+            <if test="hardwareVersion != null">#{hardwareVersion},</if>
+            <if test="softwareVersion != null">#{softwareVersion},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHWriteCard" parameterType="HWriteCard">
+        update h_write_card
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="hotelId != null">hotelId = #{hotelId},</if>
+            <if test="deviceMac != null">deviceMac = #{deviceMac},</if>
+            <if test="hardwareVersion != null">hardwareVersion = #{hardwareVersion},</if>
+            <if test="softwareVersion != null">softwareVersion = #{softwareVersion},</if>
+            <if test="updateTime != null">updateTime = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHWriteCardById" parameterType="Long">
+        delete from h_write_card where id = #{id}
+    </delete>
+
+    <delete id="deleteHWriteCardByIds" parameterType="String">
+        delete from h_write_card where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
