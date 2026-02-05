@@ -171,4 +171,31 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+<!--    自动退房检测-->
+    <select id="selectForAutoCheckout" resultType="com.lkl.hotel.domain.LiveOrder">
+        SELECT
+        id,
+        code,
+        store_id as storeId,
+        room_id as roomId,
+        status,
+        live_in_at as liveInAt,
+        live_out_at as liveOutAt,
+        original_order_id as originalOrderId,
+        is_replaced as  isReplaced,
+        del_flag as   delFlag,
+        create_by as  createBy,
+        create_time as  createTime,
+        update_by as   updateBy,
+        update_time as  updateTime,
+        remark
+
+        FROM h_live_order
+        WHERE del_flag = '0'
+        AND status = 1                     <!-- 入住中 -->
+        AND live_out_at IS NOT NULL        <!-- 有预计退房时间 -->
+        AND live_out_at &lt;= #{now}       <!-- 已过预计退房时间 -->
+        AND is_replaced = 0                <!-- 未被换房替代 -->
+    </select>
 </mapper>

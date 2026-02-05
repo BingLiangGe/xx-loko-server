@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.hotel.mapper.CouponMapper">
+    
+    <resultMap type="Coupon" id="CouponResult">
+        <result property="id"    column="id"    />
+        <result property="typeId"    column="type_id"    />
+        <result property="type"    column="type"    />
+        <result property="beginTime"    column="beginTime"    />
+        <result property="endTime"    column="endTime"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="createTime"    />
+        <result property="orderId"    column="orderId"    />
+        <result property="hotelId"    column="hotelId"    />
+        <result property="number"    column="number"    />
+        <result property="code"    column="code"    />
+        <result property="updateBy"    column="updateBy"    />
+        <result property="updateTime"    column="updateTime"    />
+        <result property="couponCount"    column="couponCount"    />
+    </resultMap>
+
+    <sql id="selectCouponVo">
+        select id, type_id, type, beginTime, endTime, status, createTime, orderId, hotelId, number, code, updateBy, updateTime, couponCount from h_coupon
+    </sql>
+
+    <select id="selectCouponList" parameterType="Coupon" resultMap="CouponResult">
+        <include refid="selectCouponVo"/>
+        <where>  
+            <if test="typeId != null "> and type_id = #{typeId}</if>
+            <if test="type != null  and type != ''"> and type like concat('%', #{type}, '%')</if>
+            <if test="beginTime != null "> and beginTime = #{beginTime}</if>
+            <if test="endTime != null "> and endTime = #{endTime}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="createTime != null "> and createTime = #{createTime}</if>
+            <if test="orderId != null "> and orderId = #{orderId}</if>
+            <if test="hotelId != null "> and hotelId = #{hotelId}</if>
+            <if test="number != null "> and number = #{number}</if>
+            <if test="code != null  and code != ''"> and code = #{code}</if>
+            <if test="updateBy != null "> and updateBy = #{updateBy}</if>
+            <if test="updateTime != null "> and updateTime = #{updateTime}</if>
+            <if test="couponCount != null "> and couponCount = #{couponCount}</if>
+        </where>
+    </select>
+    
+    <select id="selectCouponById" parameterType="Long" resultMap="CouponResult">
+        <include refid="selectCouponVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertCoupon" parameterType="Coupon" useGeneratedKeys="true" keyProperty="id">
+        insert into h_coupon
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="typeId != null">type_id,</if>
+            <if test="type != null">type,</if>
+            <if test="beginTime != null">beginTime,</if>
+            <if test="endTime != null">endTime,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">createTime,</if>
+            <if test="orderId != null">orderId,</if>
+            <if test="hotelId != null">hotelId,</if>
+            <if test="number != null">number,</if>
+            <if test="code != null">code,</if>
+            <if test="updateBy != null">updateBy,</if>
+            <if test="updateTime != null">updateTime,</if>
+            <if test="couponCount != null">couponCount,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="typeId != null">#{typeId},</if>
+            <if test="type != null">#{type},</if>
+            <if test="beginTime != null">#{beginTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="orderId != null">#{orderId},</if>
+            <if test="hotelId != null">#{hotelId},</if>
+            <if test="number != null">#{number},</if>
+            <if test="code != null">#{code},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="couponCount != null">#{couponCount},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCoupon" parameterType="Coupon">
+        update h_coupon
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="typeId != null">type_id = #{typeId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="beginTime != null">beginTime = #{beginTime},</if>
+            <if test="endTime != null">endTime = #{endTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createTime != null">createTime = #{createTime},</if>
+            <if test="orderId != null">orderId = #{orderId},</if>
+            <if test="hotelId != null">hotelId = #{hotelId},</if>
+            <if test="number != null">number = #{number},</if>
+            <if test="code != null">code = #{code},</if>
+            <if test="updateBy != null">updateBy = #{updateBy},</if>
+            <if test="updateTime != null">updateTime = #{updateTime},</if>
+            <if test="couponCount != null">couponCount = #{couponCount},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCouponById" parameterType="Long">
+        delete from h_coupon where id = #{id}
+    </delete>
+
+    <delete id="deleteCouponByIds" parameterType="String">
+        delete from h_coupon where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
