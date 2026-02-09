@@ -108,6 +108,16 @@ public class Store extends BaseEntity
     /** 删除标志（0代表存在 2代表删除） */
     private String delFlag;
 
+    /** 是否开启门禁 */
+    private Integer isEntranceGuard;
+    /** 是否开启电梯 */
+    private Integer isElevator;
+    /** 是否开启健身房 */
+    private Integer isFitness;
+    /** 是否开启洗衣房 */
+    private Integer isLaundry;
+
+
     public void setId(Long id) 
     {
         this.id = id;
@@ -322,6 +332,38 @@ public class Store extends BaseEntity
     public String getDelFlag() 
     {
         return delFlag;
+    }
+
+    public Integer getIsEntranceGuard() {
+        return isEntranceGuard;
+    }
+
+    public void setIsEntranceGuard(Integer isEntranceGuard) {
+        this.isEntranceGuard = isEntranceGuard;
+    }
+
+    public Integer getIsElevator() {
+        return isElevator;
+    }
+
+    public void setIsElevator(Integer isElevator) {
+        this.isElevator = isElevator;
+    }
+
+    public Integer getIsFitness() {
+        return isFitness;
+    }
+
+    public void setIsFitness(Integer isFitness) {
+        this.isFitness = isFitness;
+    }
+
+    public Integer getIsLaundry() {
+        return isLaundry;
+    }
+
+    public void setIsLaundry(Integer isLaundry) {
+        this.isLaundry = isLaundry;
     }
 
     @Override
