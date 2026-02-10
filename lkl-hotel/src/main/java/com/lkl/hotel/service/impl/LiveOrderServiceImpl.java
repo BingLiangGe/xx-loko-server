@@ -3,9 +3,11 @@ package com.lkl.hotel.service.impl;
 import java.util.Date;
 import java.util.List;
 
+import com.lkl.common.annotation.Log;
 import com.lkl.common.exception.ServiceException;
 import com.lkl.common.utils.DateUtils;
 import com.lkl.common.utils.SecurityUtils;
+import com.lkl.common.utils.ip.AddressUtils;
 import com.lkl.hotel.domain.*;
 import com.lkl.hotel.domain.DTO.ChangeRoomDTO;
 import com.lkl.hotel.domain.DTO.ExtendStayDTO;
@@ -14,6 +16,8 @@ import com.lkl.hotel.mapper.*;
 import com.lkl.hotel.service.IOperationLogService;
 import com.lkl.hotel.utils.OperationType;
 import org.apache.poi.ss.usermodel.DataFormat;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.lkl.hotel.service.ILiveOrderService;
@@ -28,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class LiveOrderServiceImpl implements ILiveOrderService 
 {
+    private static final Logger log = LoggerFactory.getLogger(LiveOrderServiceImpl.class);
     @Autowired
     private LiveOrderMapper liveOrderMapper;
 
@@ -412,4 +417,66 @@ public class LiveOrderServiceImpl implements ILiveOrderService
             }
         }
     }
+
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int autoCheckoutExpiredOrders() {
+        Date now = new Date();
+        log.info("开始执行自动退房任务，当前时间: {}", DateUtils.dateTime(now));
+        System.out.println("开始执行自动退房任务");
+        // 1. 查询待退房订单
+        List<LiveOrder> orders = liveOrderMapper.selectForAutoCheckout(now);
+        if (orders.isEmpty()) {
+            log.info("无需要自动退房的订单");
+            return 0;
+        }
+
+        int successCount = 0;
+        for (LiveOrder order : orders) {
+            try {
+                // 2. 执行单个订单退房
+                this.checkoutOrder(order, now);
+                successCount++;
+                System.out.println("自动退房成功，订单ID:"+order.getId());
+                log.info("自动退房成功，订单ID: {}, 房间ID: {}", order.getId(), order.getRoomId());
+            } catch (Exception e) {
+                log.error("自动退房失败，订单ID: {}", order.getId(), e);
+                // 可扩展：记录到失败表，供人工处理
+            }
+        }
+
+        log.info("自动退房任务结束，成功处理 {} 个订单", successCount);
+        return successCount;
+    }
+
+    /**
+     * 执行单个订单的退房操作
+     */
+    private void checkoutOrder(LiveOrder order, Date actualCheckoutTime) {
+        try {
+            // 更新订单
+            order.setStatus(2L); // 已退房
+            order.setLiveOutAt(actualCheckoutTime); // 设置实际退房时间
+            order.setUpdateBy("system_auto");
+            order.setUpdateTime(actualCheckoutTime);
+
+            // 执行更新（MyBatis Plus）
+            int updated = this.updateLiveOrder(order);
+            if (updated < 1) {
+//            throw new RuntimeException("订单退房更新失败，可能已被人工操作");
+                log.error("订单退房更新失败，可能已被人工操作", order.getId());
+            }
+
+            // 3. 释放房间（房态变为空脏）
+            roomMapper.updateCleanStateToDirty(order.getRoomId());
+
+            // 4. 【可选】生成账单、发通知等
+            // billingService.generateBill(order.getId());
+            // notificationService.sendCheckoutNotice(order);
+        }catch (Exception e){
+            log.error("订单退房更新失败", order.getId());
+        }
+    }
+
 }

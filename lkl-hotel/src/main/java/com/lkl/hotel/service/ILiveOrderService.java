@@ -104,4 +104,10 @@ public interface ILiveOrderService
      */
     @Transactional
     public void changeRoom(ChangeRoomDTO dto);
+
+    /**
+     * 自动退房：处理所有超时未退房的订单
+     * @return 成功退房数量
+     */
+    int autoCheckoutExpiredOrders();
 }

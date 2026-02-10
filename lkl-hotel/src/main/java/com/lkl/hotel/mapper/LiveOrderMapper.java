@@ -84,4 +84,11 @@ public interface LiveOrderMapper
      * @return 结果
      */
     public int deleteLiveOrderByIds(Long[] ids);
+
+    /**
+     * 查询所有【入住中】且【当前时间 >= 预计退房时间】且【未退房】的订单
+     * 注意：你的表中没有“预计退房时间”字段！
+     * 所以我们假设：live_out_at 是【预计退房时间】（业务上常见）
+     */
+    List<LiveOrder> selectForAutoCheckout(@Param("now") Date now);
 }
