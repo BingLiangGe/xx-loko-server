@@ -41,7 +41,7 @@ public class HCardRecord extends BaseEntity
     private String type;
 
     /** 截止时间/有效时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "截止时间/有效时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date validTime;
 
@@ -65,7 +65,8 @@ public class HCardRecord extends BaseEntity
     @Excel(name = "卡内容", readConverterExp = "j=son格式")
     private String cardContent;
 
-    public void setId(Long id) 
+
+    public void setId(Long id)
     {
         this.id = id;
     }

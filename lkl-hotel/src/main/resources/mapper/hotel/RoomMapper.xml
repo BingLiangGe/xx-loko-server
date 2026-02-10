@@ -23,6 +23,7 @@
         <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
         <result property="remark"    column="remark"    />
+        <result property="deviceNumber"    column="deviceNumber"    />
     </resultMap>
 
     <resultMap type="com.lkl.hotel.domain.VO.RoomVO2" id="RoomResult2">
@@ -113,7 +114,7 @@
 
 
     <sql id="selectRoomVo">
-        select id, store_id, name, build_id, floor_id, type_id, num, nickNum, status, device_id, clean_state,live_status, del_flag, create_by, create_time, update_by, update_time, remark from h_room
+        select id, store_id, name, build_id, floor_id, type_id, num, nickNum, status, device_id, clean_state,live_status, del_flag, create_by, create_time, update_by, update_time, remark,deviceNumber from h_room
     </sql>
 
 

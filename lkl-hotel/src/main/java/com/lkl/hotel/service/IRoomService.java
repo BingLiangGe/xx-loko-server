@@ -15,15 +15,18 @@ import javax.servlet.http.HttpServletResponse;
 
 /**
  * 房间Service接口
- * 
+ *
  * @author lkl
  * @date 2025-05-16
  */
-public interface IRoomService 
-{
+public interface IRoomService {
+
+    String messageCode(Long id);
+
+    
     /**
      * 查询房间
-     * 
+     *
      * @param id 房间主键
      * @return 房间
      */
@@ -34,11 +37,12 @@ public interface IRoomService
 
     /**
      * 查询房间列表
-     * 
+     *
      * @param room 房间
      * @return 房间集合
      */
     public List<Room> selectRoomList(Room room);
+
     /**
      * 查询房间列表
      *
@@ -54,6 +58,7 @@ public interface IRoomService
      * @return 房间集合
      */
     public List<RoomVO> selectRoomVOList(Room room);
+
     /**
      * 查询房间列表
      *
@@ -65,7 +70,7 @@ public interface IRoomService
 
     /**
      * 新增房间
-     * 
+     *
      * @param room 房间
      * @return 结果
      */
@@ -82,26 +87,29 @@ public interface IRoomService
 
     /**
      * 变为干净房
+     *
      * @param roomId
      */
     public void updateToClean(long roomId);
 
     /**
      * 变为脏房
+     *
      * @param roomId
      */
     public void updateToDirty(long roomId);
 
     /**
      * 房间卫生情况更改
+     *
      * @param roomId
      * @param cleanState
      */
-    public void  cleaned(CleanStateDTO dto);
+    public void cleaned(CleanStateDTO dto);
 
     /**
      * 修改房间
-     * 
+     *
      * @param room 房间
      * @return 结果
      */
@@ -109,7 +117,7 @@ public interface IRoomService
 
     /**
      * 批量删除房间
-     * 
+     *
      * @param ids 需要删除的房间主键集合
      * @return 结果
      */
@@ -117,7 +125,7 @@ public interface IRoomService
 
     /**
      * 删除房间信息
-     * 
+     *
      * @param id 房间主键
      * @return 结果
      */
@@ -125,9 +133,10 @@ public interface IRoomService
 
     /**
      * 导入房间数据
-     * @param roomList Excel解析出来的列表
+     *
+     * @param roomList        Excel解析出来的列表
      * @param isUpdateSupport 是否支持更新
-     * @param operName 操作人
+     * @param operName        操作人
      * @return 结果信息
      */
     String importRoom(List<RoomDTO> roomList, boolean isUpdateSupport, String operName);

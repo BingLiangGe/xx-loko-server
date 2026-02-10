@@ -1,23 +1,37 @@
 package com.lkl.hotel.mapper;
 
 import java.util.List;
+
 import com.lkl.hotel.domain.Room;
 import com.lkl.hotel.domain.VO.RoomVO;
 import com.lkl.hotel.domain.VO.RoomVO2;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 /**
  * 房间Mapper接口
- * 
+ *
  * @author lkl
  * @date 2025-05-16
  */
-public interface RoomMapper 
-{
+@Mapper
+public interface RoomMapper {
+
+    @Update("update h_room set deviceNumber=#{deviceNumber} where id=#{id}")
+    Integer updateRoomDeviceNumber(@Param("deviceNumber") String deviceNumber, @Param("id") Long id);
+
+    @Update("update h_room set baseId=#{baseId} where id=#{id}")
+    Integer updateRoomBaseId(@Param("baseId") String baseId, @Param("id") Long id);
+
+    @Select("select baseId from h_room where id=#{id}")
+    String getRoomBaseId(@Param("id") Long id);
+
+
     /**
      * 查询房间
-     * 
+     *
      * @param id 房间主键
      * @return 房间
      */
@@ -33,7 +47,7 @@ public interface RoomMapper
 
     /**
      * 查询房间列表
-     * 
+     *
      * @param room 房间
      * @return 房间集合
      */
@@ -58,14 +72,15 @@ public interface RoomMapper
 
     /**
      * 获取空闲房
+     *
      * @param storeId
      * @return
      */
-    public List<RoomVO>  selectAvailableRooms(@Param("storeId")Long storeId);
+    public List<RoomVO> selectAvailableRooms(@Param("storeId") Long storeId);
 
     /**
      * 新增房间
-     * 
+     *
      * @param room 房间
      * @return 结果
      */
@@ -73,7 +88,7 @@ public interface RoomMapper
 
     /**
      * 修改房间
-     * 
+     *
      * @param room 房间
      * @return 结果
      */
@@ -81,7 +96,7 @@ public interface RoomMapper
 
     /**
      * 删除房间
-     * 
+     *
      * @param id 房间主键
      * @return 结果
      */
@@ -89,7 +104,7 @@ public interface RoomMapper
 
     /**
      * 批量删除房间
-     * 
+     *
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
@@ -98,14 +113,15 @@ public interface RoomMapper
 
     /**
      * 检查房间是否已存在 (根据 门店+楼栋+房间号 唯一确定)
+     *
      * @param storeId
      * @param buildId
      * @param num
      * @return
      */
-    public Room selectRoomByUniqueKey( @Param("storeId") Long storeId,
-                                       @Param("buildId") Long buildId,
-                                       @Param("num") String num);
+    public Room selectRoomByUniqueKey(@Param("storeId") Long storeId,
+                                      @Param("buildId") Long buildId,
+                                      @Param("num") String num);
 
     public void insertBatch(@Param("rooms") List<Room> rooms);
 
@@ -116,10 +132,11 @@ public interface RoomMapper
     void updateCleanStateToClean(@Param("roomId") Long roomId);
 
     @Update("UPDATE h_room SET clean_state = #{cleanState} WHERE id = #{roomId}")
-    void cleaned(@Param("roomId") Long roomId,@Param("cleanState") String cleanState);
+    void cleaned(@Param("roomId") Long roomId, @Param("cleanState") String cleanState);
 
     /**
      * 获取房间号
+     *
      * @param roomId
      * @return
      */

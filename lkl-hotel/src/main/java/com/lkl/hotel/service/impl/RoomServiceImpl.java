@@ -38,13 +38,12 @@ import javax.xml.crypto.Data;
 
 /**
  * 房间Service业务层处理
- * 
+ *
  * @author lkl
  * @date 2025-05-16
  */
 @Service
-public class RoomServiceImpl implements IRoomService 
-{
+public class RoomServiceImpl implements IRoomService {
     private static final Logger log = LoggerFactory.getLogger(RoomServiceImpl.class);
     @Autowired
     private RoomMapper roomMapper;
@@ -69,15 +68,52 @@ public class RoomServiceImpl implements IRoomService
     @Autowired
     private IOperationLogService operationLogService;
 
+
+    //自增指令号
+    @Override
+    public String messageCode(Long id) {
+        String number = "";
+
+
+        //先查询
+        Room room = roomMapper.selectRoomById(id);
+        if (room != null) {
+
+            if (room.getDeviceNumber() == null) {
+                number = "000001";
+            } else {
+
+                Integer num = Integer.valueOf(room.getDeviceNumber());
+
+                if (num == 999999) {
+                    number = "01";
+
+                    num = Integer.valueOf(number);
+                }
+
+                num++;
+
+                number = String.valueOf(num);
+                while (number.length() < 6) {
+                    number = "0" + number;
+                }
+
+            }
+
+            roomMapper.updateRoomDeviceNumber(number, id);
+        }
+
+        return number;
+    }
+
     /**
      * 查询房间
-     * 
+     *
      * @param id 房间主键
      * @return 房间
      */
     @Override
-    public Room selectRoomById(Long id)
-    {
+    public Room selectRoomById(Long id) {
         return roomMapper.selectRoomById(id);
     }
 
@@ -88,20 +124,18 @@ public class RoomServiceImpl implements IRoomService
      * @return 房间
      */
     @Override
-    public RoomVO selectRoomVOById(Long id)
-    {
+    public RoomVO selectRoomVOById(Long id) {
         return roomMapper.selectRoomVOById(id);
     }
 
     /**
      * 查询房间列表
-     * 
+     *
      * @param room 房间
      * @return 房间
      */
     @Override
-    public List<Room> selectRoomList(Room room)
-    {
+    public List<Room> selectRoomList(Room room) {
         return roomMapper.selectRoomList(room);
     }
 
@@ -112,8 +146,7 @@ public class RoomServiceImpl implements IRoomService
      * @return 房间
      */
     @Override
-    public List<RoomVO2> selectRoomList2(Room room)
-    {
+    public List<RoomVO2> selectRoomList2(Room room) {
         return roomMapper.selectRoomList2(room);
     }
 
@@ -125,9 +158,8 @@ public class RoomServiceImpl implements IRoomService
      * @return 房间
      */
     @Override
-    public List<RoomVO> selectRoomVOList(Room room)
-    {
-        List<RoomVO> list=roomMapper.selectRoomVOList(room);
+    public List<RoomVO> selectRoomVOList(Room room) {
+        List<RoomVO> list = roomMapper.selectRoomVOList(room);
         return list;
     }
 
@@ -138,22 +170,20 @@ public class RoomServiceImpl implements IRoomService
      * @return 房间
      */
     @Override
-    public List<RoomVO> selectAvailableRooms(Long storeId)
-    {
-        List<RoomVO> list=roomMapper.selectAvailableRooms(storeId);
+    public List<RoomVO> selectAvailableRooms(Long storeId) {
+        List<RoomVO> list = roomMapper.selectAvailableRooms(storeId);
         return list;
     }
 
 
     /**
      * 新增房间
-     * 
+     *
      * @param room 房间
      * @return 结果
      */
     @Override
-    public int insertRoom(Room room)
-    {
+    public int insertRoom(Room room) {
         room.setCreateTime(DateUtils.getNowDate());
         return roomMapper.insertRoom(room);
     }
@@ -168,7 +198,7 @@ public class RoomServiceImpl implements IRoomService
     @Transactional
     public int checkInRoom(LiveOrderDTO orderDTO) {
         // 🔑【关键】校验房间是否已被占用
-        Date currentDate=new Date();// 当前时间
+        Date currentDate = new Date();// 当前时间
         boolean isOccupied = liveOrderMapper.existsActiveOrderInRoom(
                 orderDTO.getRoomId(),
                 currentDate// 当前时间
@@ -188,12 +218,12 @@ public class RoomServiceImpl implements IRoomService
             order.setLiveOutAt(orderDTO.getLiveOutAt());
             order.setCreateTime(DateUtils.getNowDate());
             order.setCreateBy(SecurityUtils.getUsername());
-            n=liveOrderMapper.insertLiveOrder(order);
+            n = liveOrderMapper.insertLiveOrder(order);
             Long liveId = order.getId();
 
             // 4. 生成订单号（使用刚插入的 ID）
             String code = "RZ" +
-                    DateUtils.parseDateToStr("yyyyMMdd",currentDate) +
+                    DateUtils.parseDateToStr("yyyyMMdd", currentDate) +
                     String.format("%08d", liveId);
 
             // 5. 更新订单号
@@ -211,10 +241,10 @@ public class RoomServiceImpl implements IRoomService
             guests.setStatus(1);//已入住
             guests.setCreateTime(DateUtils.getNowDate());
             guests.setCreateBy(SecurityUtils.getUsername());
-             guestsMapper.insertGuests(guests);
+            guestsMapper.insertGuests(guests);
 
             // 创建订单日志
-            operationLogService.saveLog(order.getId(), OperationType.CREATE.name(), "创建入住单成功，新增入住人："+guests.getName());
+            operationLogService.saveLog(order.getId(), OperationType.CREATE.name(), "创建入住单成功，新增入住人：" + guests.getName());
 
 
         } catch (Exception e) {
@@ -227,63 +257,63 @@ public class RoomServiceImpl implements IRoomService
 
     /**
      * 变为干净房
+     *
      * @param roomId
      */
-    public void updateToClean(long roomId){
+    public void updateToClean(long roomId) {
         roomMapper.updateCleanStateToClean(roomId);
-   }
+    }
 
     /**
      * 变为脏房
+     *
      * @param roomId
      */
-    public void updateToDirty(long roomId){
+    public void updateToDirty(long roomId) {
         roomMapper.updateCleanStateToClean(roomId);
     }
 
     /**
      * 房间卫生情况更改
+     *
      * @param roomId
      * @param cleanState
      */
-    public void  cleaned(CleanStateDTO dto){
-        roomMapper.cleaned(dto.getId(),dto.getCleanState());
+    public void cleaned(CleanStateDTO dto) {
+        roomMapper.cleaned(dto.getId(), dto.getCleanState());
     }
 
     /**
      * 修改房间
-     * 
+     *
      * @param room 房间
      * @return 结果
      */
     @Override
-    public int updateRoom(Room room)
-    {
+    public int updateRoom(Room room) {
         room.setUpdateTime(DateUtils.getNowDate());
         return roomMapper.updateRoom(room);
     }
 
     /**
      * 批量删除房间
-     * 
+     *
      * @param ids 需要删除的房间主键
      * @return 结果
      */
     @Override
-    public int deleteRoomByIds(Long[] ids)
-    {
+    public int deleteRoomByIds(Long[] ids) {
         return roomMapper.deleteRoomByIds(ids);
     }
 
     /**
      * 删除房间信息
-     * 
+     *
      * @param id 房间主键
      * @return 结果
      */
     @Override
-    public int deleteRoomById(Long id)
-    {
+    public int deleteRoomById(Long id) {
         return roomMapper.deleteRoomById(id);
     }
 
@@ -302,7 +332,7 @@ public class RoomServiceImpl implements IRoomService
             throw new ServiceException("导入数据不能为空！");
         }
 
-         successNum = 0;
+        successNum = 0;
         // 失败数量
         failureNum = 0;
         // 错误信息列表
@@ -457,7 +487,7 @@ public class RoomServiceImpl implements IRoomService
         // 操作人（BaseEntity 中的字段）
         if (dto.getId() == null) {
             room.setCreateBy(operName);
-        }else{
+        } else {
             room.setUpdateBy(operName);
         }
 
@@ -467,7 +497,7 @@ public class RoomServiceImpl implements IRoomService
 
     @Override
     public void downloadTemplate(HttpServletResponse response) throws IOException {
-        String uploadPath= RuoYiConfig.getProfile();
+        String uploadPath = RuoYiConfig.getProfile();
         // 拼接模板路径
         String templateDir = "room";
         String templateFileName = "房间模板.xlsx";
@@ -504,6 +534,7 @@ public class RoomServiceImpl implements IRoomService
 
     /**
      * 批量添加房间
+     *
      * @param dtos
      */
     @Transactional
