@@ -7,9 +7,11 @@ import javax.validation.Valid;
 import com.lkl.hotel.domain.DTO.ChangeRoomDTO;
 import com.lkl.hotel.domain.DTO.ExtendStayDTO;
 import com.lkl.hotel.domain.Guests;
+import com.lkl.hotel.domain.HCardRecord;
 import com.lkl.hotel.domain.VO.LiveOrderVO;
 import com.lkl.hotel.mapper.GuestsMapper;
 import com.lkl.hotel.service.IGuestsService;
+import com.lkl.hotel.service.IHCardRecordService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,6 +45,9 @@ public class LiveOrderController extends BaseController {
 
     @Autowired
     private IGuestsService iGuestsService;
+
+    @Autowired
+    private IHCardRecordService cardRecordService;
 
     /**
      * 新增入住人
@@ -117,6 +122,13 @@ public class LiveOrderController extends BaseController {
         guests.setOrderId(liveOrderVO.getId());
         liveOrderVO.setLivePersonCOList(iGuestsService.selectGuestsList(guests));
 
+        HCardRecord cardRecord=new HCardRecord();
+        cardRecord.setOrderId(id);
+        List<HCardRecord> cardRecordList=cardRecordService.selectHCardRecordList(cardRecord);
+
+        //这里返回卡信息
+        liveOrderVO.setCardRecordList(cardRecordList);
+
         return success(liveOrderVO);
     }
 
@@ -152,13 +164,14 @@ public class LiveOrderController extends BaseController {
 
     @Log(title = "续住", businessType = BusinessType.UPDATE)
     @PostMapping("/continueStay")
-    public AjaxResult continueStay(@RequestBody ExtendStayDTO dto){
+    public AjaxResult continueStay(@RequestBody ExtendStayDTO dto) {
         liveOrderService.continueStay(dto);
         return AjaxResult.success("续住成功");
     }
 
     /**
      * 退房操作
+     *
      * @param orderId 入住单ID
      * @return
      */
@@ -171,12 +184,13 @@ public class LiveOrderController extends BaseController {
 
     /**
      * 退房操作
+     *
      * @param guestId 客人ID
      * @return
      */
     @GetMapping("/checkOutGuest/{guestId}")
     @Log(title = "退房", businessType = BusinessType.UPDATE)
-    public AjaxResult checkOutGuest(@PathVariable Long guestId){
+    public AjaxResult checkOutGuest(@PathVariable Long guestId) {
         liveOrderService.checkOutGuest(guestId);
         return AjaxResult.success("离店成功");
     }

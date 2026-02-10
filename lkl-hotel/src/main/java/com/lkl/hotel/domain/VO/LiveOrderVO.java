@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.lkl.common.annotation.Excel;
 import com.lkl.common.core.domain.BaseEntity;
 import com.lkl.hotel.domain.Guests;
+import com.lkl.hotel.domain.HCardRecord;
 
 
 import java.util.Date;
@@ -55,6 +56,18 @@ public class LiveOrderVO extends BaseEntity
 
     /** 入住人 */
     private List<Guests> livePersonCOList;
+
+    private List<HCardRecord> cardRecordList;
+
+
+    public List<HCardRecord> getCardRecordList() {
+        return cardRecordList;
+    }
+
+    public void setCardRecordList(List<HCardRecord> cardRecordList) {
+        this.cardRecordList = cardRecordList;
+    }
+
     public List<Guests> getLivePersonCOList() {
         return livePersonCOList;
     }
