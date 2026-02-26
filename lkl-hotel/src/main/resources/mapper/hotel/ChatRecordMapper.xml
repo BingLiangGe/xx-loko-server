@@ -224,4 +224,34 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         ORDER BY lastMessageTime DESC
     </select>
 
+    <select id="getChatMessagesByPhone" resultType="com.lkl.hotel.domain.VO.ChatRecordVO">
+        SELECT
+        m.id, m.hotelId, m.order_id AS orderId, m.phone,
+        m.type, m.message_type AS messageType, m.text, m.status,
+        m.request_id AS requestId, m.createTime,m.arguments,
+        e.type AS applyType, e.extendStayTime,
+        r.nickNum, o.code AS orderCode
+        FROM h_chat_record m
+        LEFT JOIN h_room_extension e ON m.request_id = e.id
+        LEFT JOIN h_live_order o ON m.order_id = o.id
+        LEFT JOIN h_room r ON o.room_id = r.id
+        WHERE m.hotelId = #{dto.storeId}
+        AND m.phone = #{dto.phone}
+        <if test="dto.orderId != null">
+            AND m.order_id = #{dto.orderId}
+        </if>
+        ORDER BY m.createTime ASC
+        LIMIT #{dto.pageSize} OFFSET #{dto.offset}
+    </select>
+
+    <update id="markMessagesAsRead">
+        UPDATE h_chat_record
+        SET status = 1
+        WHERE hotelId = #{storeId}
+        AND phone = #{phone}
+        AND status = 0
+        and request_id is null
+        AND type = 1  <!-- 只标记客户发的消息为已读 -->
+    </update>
+
 </mapper>

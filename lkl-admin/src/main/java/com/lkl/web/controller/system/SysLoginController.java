@@ -2,6 +2,10 @@ package com.lkl.web.controller.system;
 
 import java.util.List;
 import java.util.Set;
+
+import com.lkl.hotel.domain.Store;
+import com.lkl.hotel.service.IBrandService;
+import com.lkl.hotel.service.IStoreService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,6 +43,9 @@ public class SysLoginController
     @Autowired
     private TokenService tokenService;
 
+    @Autowired
+    private IStoreService storeService;
+
     /**
      * 登录方法
      * 
@@ -75,10 +82,12 @@ public class SysLoginController
             loginUser.setPermissions(permissions);
             tokenService.refreshToken(loginUser);
         }
+        List<Store> storeList=storeService.selectStoreList(null);
         AjaxResult ajax = AjaxResult.success();
         ajax.put("user", user);
         ajax.put("roles", roles);
         ajax.put("permissions", permissions);
+        ajax.put("storeList",storeList);
         return ajax;
     }
 

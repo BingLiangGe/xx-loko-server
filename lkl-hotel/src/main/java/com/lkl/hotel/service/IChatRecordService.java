@@ -1,12 +1,16 @@
 package com.lkl.hotel.service;
 
 import java.util.List;
+
+import com.github.pagehelper.Page;
 import com.lkl.hotel.domain.ChatRecord;
 import com.lkl.hotel.domain.DTO.ChatRecordDTO;
+import com.lkl.hotel.domain.DTO.ChatSendDTO;
 import com.lkl.hotel.domain.DTO.MessageDTO;
 import com.lkl.hotel.domain.VO.ChatPhoneStatVO;
 import com.lkl.hotel.domain.VO.ChatRecordVO;
 import com.lkl.hotel.domain.VO.MessageVO;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 送物聊天记录Service接口
@@ -90,4 +94,26 @@ public interface IChatRecordService
      * @return
      */
     public List<ChatPhoneStatVO> statChatByPhoneWithUnread(ChatRecordDTO dto);
+
+    /**
+     * 例如客人发消息后
+     * @param record
+     */
+    public void saveGuestMessage(ChatRecord record);
+
+    /**
+     * 客人发消息后,小程序保存了，获取保存的数据。
+     * @param id
+     */
+    public void getGuestMessage(Long id);
+
+    public Page<ChatRecordVO> getChatMessagesByPhone(ChatRecordDTO dto);
+
+     public int markMessagesAsRead(Long storeId,String phone);
+
+    /**
+     * 推送消息给小程序（如果小程序也连了 WebSocket）
+     * @param dto
+     */
+    void sendStaffMessage(ChatSendDTO dto);
 }

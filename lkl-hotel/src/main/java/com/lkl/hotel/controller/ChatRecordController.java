@@ -5,7 +5,11 @@ import java.util.List;
 import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
+import com.github.pagehelper.Page;
+import com.lkl.common.core.domain.R;
 import com.lkl.hotel.domain.DTO.ChatRecordDTO;
+import com.lkl.hotel.domain.DTO.ChatSendDTO;
+import com.lkl.hotel.domain.DTO.MarkReadDTO;
 import com.lkl.hotel.domain.DTO.MessageDTO;
 import com.lkl.hotel.domain.VO.ChatPhoneStatVO;
 import com.lkl.hotel.domain.VO.ChatRecordVO;
@@ -149,5 +153,32 @@ public class ChatRecordController extends BaseController
     public AjaxResult statChatByPhoneWithUnread(@RequestBody ChatRecordDTO dto){
         List<ChatPhoneStatVO> list=chatRecordService.statChatByPhoneWithUnread(dto);
         return AjaxResult.success(list);
+    }
+
+    // 获取会话列表
+    @GetMapping("/sessions")
+    public AjaxResult getSessions(ChatRecordDTO dto) {
+        return AjaxResult.success(chatRecordService.statChatByPhoneWithUnread(dto));
+    }
+
+    // 获取聊天记录（分页）
+    @GetMapping("/messages")
+    public R<Page<ChatRecordVO>> getMessages(ChatRecordDTO dto) {
+        dto.setPageSize(50); // 每次加载50条
+        return R.ok(chatRecordService.getChatMessagesByPhone(dto));
+    }
+
+    // 发送消息（前台回复）
+    @PostMapping("/send")
+    public R<Void> sendMessage(@RequestBody ChatSendDTO dto) {
+        chatRecordService.sendStaffMessage(dto);
+        return R.ok();
+    }
+
+    // 标记已读
+    @PostMapping("/read")
+    public R<Integer> markAsRead(@RequestBody MarkReadDTO dto) {
+       int n= chatRecordService.markMessagesAsRead(dto.getStoreId(), dto.getPhone());
+        return R.ok(n);
     }
 }

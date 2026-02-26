@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.lkl.hotel.mapper.RoomExtensionMapper">
-    
+
     <resultMap type="RoomExtension" id="RoomExtensionResult">
         <result property="id"    column="id"    />
+        <result property="type"    column="type"    />
         <result property="hotelId"    column="hotel_id"    />
         <result property="orderId"    column="order_id"    />
         <result property="roomId"    column="room_id"    />
@@ -18,15 +19,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="status"    column="status"    />
         <result property="updateBy"    column="updateBy"    />
         <result property="updateTime"    column="updateTime"    />
+        <result property="reason"    column="reason"    />
+        <result property="arguments"    column="arguments"    />
+        <result property="billId"    column="billId"    />
     </resultMap>
 
     <sql id="selectRoomExtensionVo">
-        select id, hotel_id, order_id, room_id, submitPhone, beginTime, endTime, extendStayTime, remark, createTime, status, updateBy, updateTime from h_room_extension
+        select id, type, hotel_id, order_id, room_id, submitPhone, beginTime, endTime, extendStayTime, remark, createTime, status, updateBy, updateTime, reason, arguments, billId from h_room_extension
     </sql>
 
     <select id="selectRoomExtensionList" parameterType="RoomExtension" resultMap="RoomExtensionResult">
         <include refid="selectRoomExtensionVo"/>
-        <where>  
+        <where>
+            <if test="type != null "> and type = #{type}</if>
             <if test="hotelId != null "> and hotel_id = #{hotelId}</if>
             <if test="orderId != null "> and order_id = #{orderId}</if>
             <if test="roomId != null "> and room_id = #{roomId}</if>
@@ -38,9 +43,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="status != null "> and status = #{status}</if>
             <if test="updateBy != null  and updateBy != ''"> and updateBy = #{updateBy}</if>
             <if test="updateTime != null "> and updateTime = #{updateTime}</if>
+            <if test="reason != null  and reason != ''"> and reason = #{reason}</if>
+            <if test="arguments != null  and arguments != ''"> and arguments = #{arguments}</if>
+            <if test="billId != null "> and billId = #{billId}</if>
         </where>
     </select>
-    
+
     <select id="selectRoomExtensionById" parameterType="Long" resultMap="RoomExtensionResult">
         <include refid="selectRoomExtensionVo"/>
         where id = #{id}
@@ -49,6 +57,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <insert id="insertRoomExtension" parameterType="RoomExtension" useGeneratedKeys="true" keyProperty="id">
         insert into h_room_extension
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="type != null">type,</if>
             <if test="hotelId != null">hotel_id,</if>
             <if test="orderId != null">order_id,</if>
             <if test="roomId != null">room_id,</if>
@@ -61,8 +70,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="status != null">status,</if>
             <if test="updateBy != null">updateBy,</if>
             <if test="updateTime != null">updateTime,</if>
-         </trim>
+            <if test="reason != null">reason,</if>
+            <if test="arguments != null">arguments,</if>
+            <if test="billId != null">billId,</if>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="type != null">#{type},</if>
             <if test="hotelId != null">#{hotelId},</if>
             <if test="orderId != null">#{orderId},</if>
             <if test="roomId != null">#{roomId},</if>
@@ -75,12 +88,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="status != null">#{status},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-         </trim>
+            <if test="reason != null">#{reason},</if>
+            <if test="arguments != null">#{arguments},</if>
+            <if test="billId != null">#{billId},</if>
+        </trim>
     </insert>
 
     <update id="updateRoomExtension" parameterType="RoomExtension">
         update h_room_extension
         <trim prefix="SET" suffixOverrides=",">
+            <if test="type != null">type = #{type},</if>
             <if test="hotelId != null">hotel_id = #{hotelId},</if>
             <if test="orderId != null">order_id = #{orderId},</if>
             <if test="roomId != null">room_id = #{roomId},</if>
@@ -93,6 +110,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="status != null">status = #{status},</if>
             <if test="updateBy != null">updateBy = #{updateBy},</if>
             <if test="updateTime != null">updateTime = #{updateTime},</if>
+            <if test="reason != null">reason = #{reason},</if>
+            <if test="arguments != null">arguments = #{arguments},</if>
+            <if test="billId != null">billId = #{billId},</if>
         </trim>
         where id = #{id}
     </update>
@@ -102,7 +122,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <delete id="deleteRoomExtensionByIds" parameterType="String">
-        delete from h_room_extension where id in 
+        delete from h_room_extension where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
@@ -116,7 +136,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             updateTime = NOW()
         WHERE id = #{requestId}
     </update>
-<!--    AND status = 0-->
+    <!--    AND status = 0-->
 
     <!-- 审核拒绝 -->
     <update id="rejectRequest">
@@ -124,10 +144,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         SET status = 2,
             updateBy = #{updateBy},
             updateTime = #{updateTime},
-            params = #{paramsJson}
+            arguments = #{paramsJson}
 
         WHERE id = #{requestId}
     </update>
-<!--   AND status = 0-->
-
+    <!--   AND status = 0-->
 </mapper>

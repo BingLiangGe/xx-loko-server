@@ -2,6 +2,8 @@ package com.lkl.hotel.mapper;
 
 import java.util.Date;
 import java.util.List;
+
+import com.github.pagehelper.Page;
 import com.lkl.hotel.domain.ChatRecord;
 import com.lkl.hotel.domain.DTO.ChatRecordDTO;
 import com.lkl.hotel.domain.DTO.MessageDTO;
@@ -100,4 +102,8 @@ public interface ChatRecordMapper
      * @return
      */
     List<ChatPhoneStatVO> statChatByPhoneWithUnread(ChatRecordDTO dto);
+
+    Page<ChatRecordVO> getChatMessagesByPhone(@Param("dto") ChatRecordDTO dto);
+
+    int markMessagesAsRead(@Param("storeId") Long storeId, @Param("phone") String phone);
 }

@@ -1,8 +1,9 @@
 package com.lkl.hotel.domain.DTO;
 
 import com.lkl.common.annotation.Excel;
+import com.lkl.common.core.page.PageDomain;
 
-public class ChatRecordDTO {
+public class ChatRecordDTO extends PageDomain {
     private Long storeId;
     private String orderCode;     // 订单号（模糊）
     private String nickNum;       // 房间号（模糊）
@@ -15,6 +16,14 @@ public class ChatRecordDTO {
     private Long orderId;//订单号ID
     /** 客户手机号 */
     private String phone;
+
+    private Integer offset; // 用于 MyBatis
+
+    // 提供一个方法自动计算 offset（可选）
+    public Integer getOffset() {
+        if (this.getPageNum() == null || this.getPageSize() == null) return 0;
+        return (this.getPageNum() - 1) * this.getPageSize();
+    }
 
     public Long getStoreId() {
         return storeId;
