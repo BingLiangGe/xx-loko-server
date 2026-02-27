@@ -240,7 +240,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <if test="dto.orderId != null">
             AND m.order_id = #{dto.orderId}
         </if>
-        ORDER BY m.createTime ASC
+        ORDER BY m.createTime desc
         LIMIT #{dto.pageSize} OFFSET #{dto.offset}
     </select>
 

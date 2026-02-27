@@ -164,7 +164,7 @@ public class ChatRecordController extends BaseController
     // 获取聊天记录（分页）
     @GetMapping("/messages")
     public R<Page<ChatRecordVO>> getMessages(ChatRecordDTO dto) {
-        dto.setPageSize(50); // 每次加载50条
+//        dto.setPageSize(50); // 每次加载50条
         return R.ok(chatRecordService.getChatMessagesByPhone(dto));
     }
 
