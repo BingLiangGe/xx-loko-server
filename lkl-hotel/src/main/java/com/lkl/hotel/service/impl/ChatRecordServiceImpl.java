@@ -250,8 +250,8 @@ public class ChatRecordServiceImpl implements IChatRecordService
        return chatRecordMapper.getChatMessagesByPhone(dto);
     }
 
-    public int markMessagesAsRead(Long storeId,String phone){
-       int n=  chatRecordMapper.markMessagesAsRead(storeId,phone);
+    public int markMessagesAsRead(Long storeId,String phone,Long orderId){
+       int n=  chatRecordMapper.markMessagesAsRead(storeId,phone,orderId);
        System.out.println("已读记录："+n);
        return  n;
     }

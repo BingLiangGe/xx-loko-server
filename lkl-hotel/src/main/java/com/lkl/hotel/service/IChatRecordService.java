@@ -109,7 +109,7 @@ public interface IChatRecordService
 
     public Page<ChatRecordVO> getChatMessagesByPhone(ChatRecordDTO dto);
 
-     public int markMessagesAsRead(Long storeId,String phone);
+     public int markMessagesAsRead(Long storeId,String phone,Long orderId);
 
     /**
      * 推送消息给小程序（如果小程序也连了 WebSocket）

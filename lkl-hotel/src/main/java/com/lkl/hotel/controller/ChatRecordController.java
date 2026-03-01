@@ -178,7 +178,7 @@ public class ChatRecordController extends BaseController
     // 标记已读
     @PostMapping("/read")
     public R<Integer> markAsRead(@RequestBody MarkReadDTO dto) {
-       int n= chatRecordService.markMessagesAsRead(dto.getStoreId(), dto.getPhone());
+       int n= chatRecordService.markMessagesAsRead(dto.getStoreId(), dto.getPhone(),dto.getOrderId());
         return R.ok(n);
     }
 }

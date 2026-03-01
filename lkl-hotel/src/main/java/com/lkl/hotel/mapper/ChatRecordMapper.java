@@ -105,5 +105,5 @@ public interface ChatRecordMapper
 
     Page<ChatRecordVO> getChatMessagesByPhone(@Param("dto") ChatRecordDTO dto);
 
-    int markMessagesAsRead(@Param("storeId") Long storeId, @Param("phone") String phone);
+    int markMessagesAsRead(@Param("storeId") Long storeId, @Param("phone") String phone,@Param("orderId") Long orderId);
 }

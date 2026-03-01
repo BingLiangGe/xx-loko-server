@@ -252,6 +252,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         AND status = 0
         and request_id is null
         AND type = 1  <!-- 只标记客户发的消息为已读 -->
+        <if test="orderId != null">
+            AND order_id = #{orderId}
+        </if>
     </update>
 
 </mapper>

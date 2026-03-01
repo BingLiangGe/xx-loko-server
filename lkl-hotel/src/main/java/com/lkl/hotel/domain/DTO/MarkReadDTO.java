@@ -10,6 +10,11 @@ public class MarkReadDTO {
     @NotBlank(message = "客户手机号不能为空")
     private String phone;
 
+    /**
+     * 订单id
+     */
+    private Long orderId;
+
     public Long getStoreId() {
         return storeId;
     }
@@ -24,5 +29,13 @@ public class MarkReadDTO {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public Long getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
     }
 }
