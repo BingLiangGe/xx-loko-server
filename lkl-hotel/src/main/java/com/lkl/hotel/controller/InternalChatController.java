@@ -1,5 +1,6 @@
 package com.lkl.hotel.controller;
 
+import com.lkl.common.core.domain.AjaxResult;
 import com.lkl.hotel.domain.ChatRecord;
 import com.lkl.hotel.domain.DTO.GuestMessageDTO;
 import com.lkl.hotel.service.IChatRecordService;
@@ -64,17 +65,17 @@ public class InternalChatController {
      *如果小程序端保存了获取保存的数据。
      */
     @GetMapping("/guest/getmessage/{id}")
-    public ResponseEntity<?> getGuestMessage(@PathVariable("id") Long id,
-                                                 HttpServletRequest request) {
+    public AjaxResult getGuestMessage(@PathVariable("id") Long id,
+                                      HttpServletRequest request) {
         try {
               // 调用你的核心逻辑
             chatRecordService.getGuestMessage(id);
 
-            return ResponseEntity.ok().build();
+            return AjaxResult.success("获取客人信息成功");
 
         } catch (Exception e) {
             log.error("接收客人消息失败", e);
-            return ResponseEntity.status(500).build();
+            return AjaxResult.error("获取客人信息失败");
         }
     }
 }

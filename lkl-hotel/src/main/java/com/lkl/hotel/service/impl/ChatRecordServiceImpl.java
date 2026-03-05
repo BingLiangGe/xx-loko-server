@@ -211,16 +211,23 @@ public class ChatRecordServiceImpl implements IChatRecordService
      * 将 ChatRecord 转换为前端 VO（含关联数据）
      */
     public ChatRecordVO convertToVO(ChatRecord record) {
+        // ✅ 第一步：处理 null 输入
+        if (record == null) {
+            throw new IllegalArgumentException("ChatRecord must not be null");
+        }
         ChatRecordVO vo = new ChatRecordVO();
         BeanUtils.copyProperties(record, vo);
 
         // 补充工单信息（如果 requestId 不为空）
-        if (record.getRequestId() != null && record.getMessageType() == 3) {
-            RoomExtension extension = roomExtensionService.selectRoomExtensionById(record.getRequestId());
+        // 防止 Integer 拆箱 NPE
+        Integer messageType = record.getMessageType();
+        Long requestId = record.getRequestId();
+        if (requestId != null && messageType != null && messageType == 3) {
+            RoomExtension extension = roomExtensionService.selectRoomExtensionById(requestId);
             if (extension != null) {
                 vo.setApplyType(extension.getType());
                 vo.setExtendStayTime(extension.getExtendStayTime());
-                vo.setStatus(extension.getStatus()); // 工单状态覆盖消息状态（可选）
+                vo.setStatus(extension.getStatus());
             }
         }
 
