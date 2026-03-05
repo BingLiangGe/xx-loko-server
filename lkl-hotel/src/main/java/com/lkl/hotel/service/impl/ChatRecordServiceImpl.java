@@ -269,7 +269,7 @@ public class ChatRecordServiceImpl implements IChatRecordService
         record.setType(0); // 0 = 前台
         record.setMessageType(dto.getMessageType());
         record.setText(dto.getText());
-        record.setStatus(1); // 前台发的消息默认已读（对前台自己而言）
+        record.setStatus(0); // 前台发的消息默认已读（对前台自己而言）
         record.setArguments(dto.getArguments());
         record.setCreateBy(SecurityUtils.getUsername());
         record.setCreateTime(new Date());

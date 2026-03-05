@@ -90,6 +90,7 @@
         <association property="roomTypeVO" javaType="com.lkl.hotel.domain.RoomType">
             <id property="id" column="typeId"/>
             <result property="name" column="typeName"/>
+            <result property="code" column="typeCode"/>
             <!-- 可加 price, bedType 等 -->
         </association>
 
@@ -144,6 +145,7 @@
 
         rt.id AS typeId,
         rt.name AS typeName,
+        rt.code as typeCode,
 
         o.id AS orderId,
         o.live_in_at,
@@ -188,6 +190,7 @@
 
         rt.id AS typeId,
         rt.name AS typeName,
+        rt.code as typeCode,
 
         o.id AS orderId,
         o.live_in_at,
@@ -219,6 +222,7 @@
             f.name AS floorName,
 
             rt.id AS typeId,
+            rt.code as typeCode,
             rt.name AS typeName
 
         FROM h_room r
