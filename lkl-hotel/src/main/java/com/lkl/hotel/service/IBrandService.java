@@ -1,6 +1,7 @@
 package com.lkl.hotel.service;
 
 import java.util.List;
+
 import com.lkl.hotel.domain.Brand;
 import com.lkl.hotel.domain.DTO.BrandDto;
 
@@ -12,21 +13,23 @@ import com.lkl.hotel.domain.DTO.BrandDto;
  */
 public interface IBrandService 
 {
-    /**
-     * 查询品牌
-     * 
-     * @param id 品牌主键
-     * @return 品牌
-     */
-    public BrandDto selectBrandById(Long id);
 
     /**
      * 查询品牌列表
      * 
-     * @param brand 品牌
+     * @param name 品牌名称，支持模糊查询
+     * @param status 品牌状态：0=正常，1=停用
      * @return 品牌集合
      */
-    public List<BrandDto> selectBrandList(BrandDto brandDto);
+    public List<BrandDto> selectBrandList(String name, Integer status);
+    
+    /**
+     * 查询品牌
+     * 
+     * @param id 品牌Id
+     * @return 品牌
+     */
+    public BrandDto selectBrandById(Long id);
 
     /**
      * 新增品牌
@@ -45,17 +48,9 @@ public interface IBrandService
     public int updateBrand(Brand brand);
 
     /**
-     * 批量删除品牌
-     * 
-     * @param ids 需要删除的品牌主键集合
-     * @return 结果
-     */
-    public int deleteBrandByIds(Long[] ids);
-
-    /**
      * 删除品牌信息
      * 
-     * @param id 品牌主键
+     * @param id 品牌Id
      * @return 结果
      */
     public int deleteBrandById(Long id);
