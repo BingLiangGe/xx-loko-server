@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.hotel.mapper.LockLogMapper">
+    
+    <resultMap type="LockLog" id="LockLogResult">
+        <result property="id"    column="id"    />
+        <result property="hotelId"    column="hotelId"    />
+        <result property="deviceId"    column="deviceId"    />
+        <result property="room"    column="room"    />
+        <result property="type"    column="type"    />
+        <result property="contentStr"    column="contentStr"    />
+        <result property="cmd"    column="cmd"    />
+        <result property="sendCmd"    column="sendCmd"    />
+        <result property="messageId"    column="messageId"    />
+        <result property="source"    column="source"    />
+        <result property="executeResult"    column="executeResult"    />
+        <result property="power"    column="power"    />
+        <result property="version"    column="version"    />
+        <result property="sendTime"    column="sendTime"    />
+        <result property="deviceMac"    column="deviceMac"    />
+        <result property="createTime"    column="createTime"    />
+        <result property="storeId"    column="storeId"    />
+        <result property="activation"    column="activation"    />
+        <result property="protocol"    column="protocol"    />
+        <result property="hardware"    column="hardware"    />
+        <result property="firmware"    column="firmware"    />
+        <result property="readCardRegion"    column="readCardRegion"    />
+        <result property="crc"    column="crc"    />
+        <result property="recordMessageId"    column="recordMessageId"    />
+        <result property="building"    column="building"    />
+        <result property="floor"    column="floor"    />
+        <result property="functionMode"    column="functionMode"    />
+        <result property="content"    column="content"    />
+        <result property="baseId"    column="baseId"    />
+    </resultMap>
+
+    <sql id="selectLockLogVo">
+        select id, hotelId, deviceId, room, type, contentStr, cmd, sendCmd, messageId, source, executeResult, power, version, sendTime, deviceMac, createTime, storeId, activation, protocol, hardware, firmware, readCardRegion, crc, recordMessageId, building, floor, functionMode, content, baseId from lock_log
+    </sql>
+
+    <select id="selectLockLogList" parameterType="LockLog" resultMap="LockLogResult">
+        <include refid="selectLockLogVo"/>
+        <where>  
+            <if test="hotelId != null "> and hotelId = #{hotelId}</if>
+            <if test="deviceId != null "> and deviceId = #{deviceId}</if>
+            <if test="room != null  and room != ''"> and room = #{room}</if>
+            <if test="type != null "> and type = #{type}</if>
+            <if test="contentStr != null  and contentStr != ''"> and contentStr = #{contentStr}</if>
+            <if test="cmd != null  and cmd != ''"> and cmd = #{cmd}</if>
+            <if test="sendCmd != null  and sendCmd != ''"> and sendCmd = #{sendCmd}</if>
+            <if test="messageId != null  and messageId != ''"> and messageId = #{messageId}</if>
+            <if test="source != null  and source != ''"> and source = #{source}</if>
+            <if test="executeResult != null  and executeResult != ''"> and executeResult = #{executeResult}</if>
+            <if test="power != null  and power != ''"> and power = #{power}</if>
+            <if test="version != null  and version != ''"> and version = #{version}</if>
+            <if test="sendTime != null "> and sendTime = #{sendTime}</if>
+            <if test="deviceMac != null  and deviceMac != ''"> and deviceMac = #{deviceMac}</if>
+            <if test="createTime != null "> and createTime = #{createTime}</if>
+            <if test="storeId != null  and storeId != ''"> and storeId = #{storeId}</if>
+            <if test="activation != null  and activation != ''"> and activation = #{activation}</if>
+            <if test="protocol != null  and protocol != ''"> and protocol = #{protocol}</if>
+            <if test="hardware != null  and hardware != ''"> and hardware = #{hardware}</if>
+            <if test="firmware != null  and firmware != ''"> and firmware = #{firmware}</if>
+            <if test="readCardRegion != null  and readCardRegion != ''"> and readCardRegion = #{readCardRegion}</if>
+            <if test="crc != null  and crc != ''"> and crc = #{crc}</if>
+            <if test="recordMessageId != null  and recordMessageId != ''"> and recordMessageId = #{recordMessageId}</if>
+            <if test="building != null  and building != ''"> and building = #{building}</if>
+            <if test="floor != null  and floor != ''"> and floor = #{floor}</if>
+            <if test="functionMode != null  and functionMode != ''"> and functionMode = #{functionMode}</if>
+            <if test="content != null  and content != ''"> and content = #{content}</if>
+            <if test="baseId != null  and baseId != ''"> and baseId = #{baseId}</if>
+        </where>
+
+        order by createTime desc
+    </select>
+    
+    <select id="selectLockLogById" parameterType="Long" resultMap="LockLogResult">
+        <include refid="selectLockLogVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertLockLog" parameterType="LockLog" useGeneratedKeys="true" keyProperty="id">
+        insert into lock_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">hotelId,</if>
+            <if test="deviceId != null">deviceId,</if>
+            <if test="room != null">room,</if>
+            <if test="type != null">type,</if>
+            <if test="contentStr != null">contentStr,</if>
+            <if test="cmd != null">cmd,</if>
+            <if test="sendCmd != null">sendCmd,</if>
+            <if test="messageId != null">messageId,</if>
+            <if test="source != null">source,</if>
+            <if test="executeResult != null">executeResult,</if>
+            <if test="power != null">power,</if>
+            <if test="version != null">version,</if>
+            <if test="sendTime != null">sendTime,</if>
+            <if test="deviceMac != null">deviceMac,</if>
+            <if test="createTime != null">createTime,</if>
+            <if test="storeId != null">storeId,</if>
+            <if test="activation != null">activation,</if>
+            <if test="protocol != null">protocol,</if>
+            <if test="hardware != null">hardware,</if>
+            <if test="firmware != null">firmware,</if>
+            <if test="readCardRegion != null">readCardRegion,</if>
+            <if test="crc != null">crc,</if>
+            <if test="recordMessageId != null">recordMessageId,</if>
+            <if test="building != null">building,</if>
+            <if test="floor != null">floor,</if>
+            <if test="functionMode != null">functionMode,</if>
+            <if test="content != null">content,</if>
+            <if test="baseId != null">baseId,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">#{hotelId},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="room != null">#{room},</if>
+            <if test="type != null">#{type},</if>
+            <if test="contentStr != null">#{contentStr},</if>
+            <if test="cmd != null">#{cmd},</if>
+            <if test="sendCmd != null">#{sendCmd},</if>
+            <if test="messageId != null">#{messageId},</if>
+            <if test="source != null">#{source},</if>
+            <if test="executeResult != null">#{executeResult},</if>
+            <if test="power != null">#{power},</if>
+            <if test="version != null">#{version},</if>
+            <if test="sendTime != null">#{sendTime},</if>
+            <if test="deviceMac != null">#{deviceMac},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="storeId != null">#{storeId},</if>
+            <if test="activation != null">#{activation},</if>
+            <if test="protocol != null">#{protocol},</if>
+            <if test="hardware != null">#{hardware},</if>
+            <if test="firmware != null">#{firmware},</if>
+            <if test="readCardRegion != null">#{readCardRegion},</if>
+            <if test="crc != null">#{crc},</if>
+            <if test="recordMessageId != null">#{recordMessageId},</if>
+            <if test="building != null">#{building},</if>
+            <if test="floor != null">#{floor},</if>
+            <if test="functionMode != null">#{functionMode},</if>
+            <if test="content != null">#{content},</if>
+            <if test="baseId != null">#{baseId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateLockLog" parameterType="LockLog">
+        update lock_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="hotelId != null">hotelId = #{hotelId},</if>
+            <if test="deviceId != null">deviceId = #{deviceId},</if>
+            <if test="room != null">room = #{room},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="contentStr != null">contentStr = #{contentStr},</if>
+            <if test="cmd != null">cmd = #{cmd},</if>
+            <if test="sendCmd != null">sendCmd = #{sendCmd},</if>
+            <if test="messageId != null">messageId = #{messageId},</if>
+            <if test="source != null">source = #{source},</if>
+            <if test="executeResult != null">executeResult = #{executeResult},</if>
+            <if test="power != null">power = #{power},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="sendTime != null">sendTime = #{sendTime},</if>
+            <if test="deviceMac != null">deviceMac = #{deviceMac},</if>
+            <if test="createTime != null">createTime = #{createTime},</if>
+            <if test="storeId != null">storeId = #{storeId},</if>
+            <if test="activation != null">activation = #{activation},</if>
+            <if test="protocol != null">protocol = #{protocol},</if>
+            <if test="hardware != null">hardware = #{hardware},</if>
+            <if test="firmware != null">firmware = #{firmware},</if>
+            <if test="readCardRegion != null">readCardRegion = #{readCardRegion},</if>
+            <if test="crc != null">crc = #{crc},</if>
+            <if test="recordMessageId != null">recordMessageId = #{recordMessageId},</if>
+            <if test="building != null">building = #{building},</if>
+            <if test="floor != null">floor = #{floor},</if>
+            <if test="functionMode != null">functionMode = #{functionMode},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="baseId != null">baseId = #{baseId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteLockLogById" parameterType="Long">
+        delete from lock_log where id = #{id}
+    </delete>
+
+    <delete id="deleteLockLogByIds" parameterType="String">
+        delete from lock_log where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

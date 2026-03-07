@@ -66,6 +66,48 @@ public class HCardRecord extends BaseEntity
     private String cardContent;
 
 
+    private String validTimeStr;
+
+    private String floor;
+
+    private String build;
+
+    private String permission;
+
+
+    public String getFloor() {
+        return floor;
+    }
+
+    public void setFloor(String floor) {
+        this.floor = floor;
+    }
+
+    public String getPermission() {
+        return permission;
+    }
+
+    public void setPermission(String permission) {
+        this.permission = permission;
+    }
+
+    public String getValidTimeStr() {
+        return validTimeStr;
+    }
+
+    public void setValidTimeStr(String validTimeStr) {
+        this.validTimeStr = validTimeStr;
+    }
+
+
+    public String getBuild() {
+        return build;
+    }
+
+    public void setBuild(String build) {
+        this.build = build;
+    }
+
     public void setId(Long id)
     {
         this.id = id;
