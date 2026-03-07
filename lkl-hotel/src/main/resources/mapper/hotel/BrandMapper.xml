@@ -5,76 +5,62 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 <mapper namespace="com.lkl.hotel.mapper.BrandMapper">
     
     <resultMap type="Brand" id="BrandResult">
-        <result property="id"    column="id"    />
-        <result property="groupId"    column="group_id"    />
-        <result property="groupName"  column ="group_name" />
-        <result property="name"    column="name"    />
-        <result property="code"    column="code"    />
-        <result property="region"    column="region"    />
-        <result property="logo"    column="logo"    />
-        <result property="description"    column="description"    />
-        <result property="status"    column="status"    />
-        <result property="delFlag"    column="del_flag"    />
-        <result property="createBy"    column="create_by"    />
-        <result property="createTime"    column="create_time"    />
-        <result property="updateBy"    column="update_by"    />
-        <result property="updateTime"    column="update_time"    />
-        <result property="remark"    column="remark"    />
+        <result property="id"    column="id" />
+        <result property="name"    column="name" />
+        <result property="description"    column="description" />
+        <result property="status"    column="status" />
+        <result property="delFlag"    column="del_flag" />
+        <result property="createBy"    column="create_by" />
+        <result property="createTime"    column="create_time" />
+        <result property="updateBy"    column="update_by" />
+        <result property="updateTime"    column="update_time" />
+        <result property="remark"    column="remark" />
+        <result property="managerId"    column="manager_id" />
     </resultMap>
 
     <resultMap id="BrandDtoResult" type="com.lkl.hotel.domain.DTO.BrandDto" extends="BrandResult">
-        <result property="groupName"    column="group_name"    />
+        <result property="manager"    column="manager" />
+        <result property="phone"    column="phone" />
+        <result property="loginName"    column="login_name" />
     </resultMap>
-
+    
     <sql id="selectBrandVo">
-        SELECT
-        b.id,b.group_id, b.group_name, b.name,b.code,b.region,b.logo,b.description,b.status,b.del_flag,
-        b.create_by,b.create_time,b.update_by,b.update_time,b.remark FROM h_brand b
+		SELECT
+		  b.id,
+		  b.`name`,
+		  b.description,
+		  b.`status`,
+		  b.del_flag,
+		  b.create_by,
+		  b.create_time,
+		  b.update_by,
+		  b.update_time,
+		  b.remark,
+		  b.manager_id,
+		  u.nick_name AS manager,
+		  u.phonenumber AS phone,
+		  u.user_name AS login_name
+		FROM
+		  h_brand b
+		  LEFT JOIN sys_user u ON b.manager_id = u.user_id
     </sql>
 
-    <sql id="selectBrandVo2">
-        SELECT
-        b.id,
-        b.group_id,
-        g.name AS group_name,  <!-- 关联查询集团名称 -->
-        b.name,
-        b.code,
-        b.region,
-        b.logo,
-        b.description,
-        b.status,
-        b.del_flag,
-        b.create_by,
-        b.create_time,
-        b.update_by,
-        b.update_time,
-        b.remark
-        FROM h_brand b LEFT JOIN h_group g ON b.group_id = g.id  <!-- 假设集团表是 h_group -->
-    </sql>
-
-    <select id="selectBrandList" parameterType="Brand" resultMap="BrandDtoResult">
+    <select id="selectBrandList" resultMap="BrandDtoResult">
         <include refid="selectBrandVo"/>
-            where b.del_flag = 0
-            <if test="groupId != null "> and b.group_id = #{groupId}</if>
-            <if test="groupName != null ">and b.groupName like concat('%', #{groupName}, '%')</if>
-            <if test="name != null  and name != ''"> and b.name like concat('%', #{name}, '%')</if>
-            <if test="status != null  and status != ''"> and b.status = #{status}</if>
+        WHERE b.del_flag = 0
+        <if test="name != null and name != ''"> AND b.name LIKE CONCAT('%', #{name}, '%')</if>
+        <if test="status != null and status != ''"> AND b.status = #{status}</if>
     </select>
     
     <select id="selectBrandById" parameterType="Long" resultMap="BrandDtoResult">
         <include refid="selectBrandVo"/>
-        where b.id = #{id}
+        WHERE b.id = #{id}
     </select>
 
     <insert id="insertBrand" parameterType="Brand" useGeneratedKeys="true" keyProperty="id">
-        insert into h_brand
+        INSERT INTO h_brand
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="groupId != null">group_id,</if>
-            <if test="groupName != null">group_name,</if>
             <if test="name != null">name,</if>
-            <if test="code != null">code,</if>
-            <if test="region != null">region,</if>
-            <if test="logo != null">logo,</if>
             <if test="description != null">description,</if>
             <if test="status != null">status,</if>
             <if test="delFlag != null">del_flag,</if>
@@ -83,14 +69,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
             <if test="remark != null">remark,</if>
+            <if test="managerId != null">manager_id,</if>
          </trim>
-        <trim prefix="values (" suffix=")" suffixOverrides=",">
-            <if test="groupId != null">#{groupId},</if>
-            <if test ="groupName !=null">#{groupName},</if>
+        <trim prefix="VALUES(" suffix=")" suffixOverrides=",">
             <if test="name != null">#{name},</if>
-            <if test="code != null">#{code},</if>
-            <if test="region != null">#{region},</if>
-            <if test="logo != null">#{logo},</if>
             <if test="description != null">#{description},</if>
             <if test="status != null">#{status},</if>
             <if test="delFlag != null">#{delFlag},</if>
@@ -99,18 +81,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
             <if test="remark != null">#{remark},</if>
+            <if test="managerId != null">#{managerId},</if>
          </trim>
     </insert>
 
     <update id="updateBrand" parameterType="Brand">
-        update h_brand
+        UPDATE h_brand
         <trim prefix="SET" suffixOverrides=",">
-            <if test="groupId != null">group_id = #{groupId},</if>
-            <if test="groupName !=null">group_name =#{groupName},</if>
             <if test="name != null">name = #{name},</if>
-            <if test="code != null">code = #{code},</if>
-            <if test="region != null">region = #{region},</if>
-            <if test="logo != null">logo = #{logo},</if>
             <if test="description != null">description = #{description},</if>
             <if test="status != null">status = #{status},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
@@ -119,20 +97,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateBy != null">update_by = #{updateBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
             <if test="remark != null">remark = #{remark},</if>
+            <if test="managerId != null">manager_id = #{managerId},</if>
         </trim>
-        where id = #{id}
+        WHERE id = #{id}
     </update>
 
     <delete id="deleteBrandById" parameterType="Long">
---         delete from h_brand where id = #{id}
-        update h_brand set del_flag = 2 where id = #{id}
-    </delete>
-
-    <delete id="deleteBrandByIds" parameterType="String">
---         delete from h_brand where id in
-        update h_brand set del_flag = 2 where id in
-        <foreach item="id" collection="array" open="(" separator="," close=")">
-            #{id}
-        </foreach>
+        UPDATE h_brand SET del_flag = 2 WHERE id = #{id}
     </delete>
 </mapper>

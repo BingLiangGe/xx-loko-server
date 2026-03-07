@@ -60,6 +60,20 @@ public interface ISysRoleService
     public SysRole selectRoleById(Long roleId);
 
     /**
+     * 获取系统内置的品牌管理员角色
+     * 
+     * @return 角色对象信息
+     */
+    public SysRole getBrandManagerRole();
+
+    /**
+     * 获取系统内置的门店管理员角色
+     * 
+     * @return 角色对象信息
+     */
+    public SysRole getStoreManagerRole();
+
+    /**
      * 校验角色名称是否唯一
      * 
      * @param role 角色信息

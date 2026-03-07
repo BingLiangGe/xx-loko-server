@@ -1,7 +1,7 @@
 package com.lkl.hotel.service.impl;
 
 import java.util.List;
-import com.lkl.common.utils.DateUtils;
+
 import com.lkl.hotel.domain.DTO.BrandDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,82 +16,32 @@ import com.lkl.hotel.service.IBrandService;
  * @date 2025-05-16
  */
 @Service
-public class BrandServiceImpl implements IBrandService 
-{
-    @Autowired
-    private BrandMapper brandMapper;
+public class BrandServiceImpl implements IBrandService {
+	@Autowired
+	private BrandMapper brandMapper;
 
-    /**
-     * 查询品牌
-     * 
-     * @param id 品牌主键
-     * @return 品牌
-     */
-    @Override
-    public BrandDto selectBrandById(Long id)
-    {
-        return brandMapper.selectBrandById(id);
-    }
+	@Override
+	public List<BrandDto> selectBrandList(String name, Integer status) {
+		return brandMapper.selectBrandList(name, status);
+	}
 
-    /**
-     * 查询品牌列表
-     * 
-     * @param brand 品牌
-     * @return 品牌
-     */
-    @Override
-    public List<BrandDto> selectBrandList(BrandDto brand)
-    {
-        return brandMapper.selectBrandList(brand);
-    }
+	@Override
+	public BrandDto selectBrandById(Long id) {
+		return brandMapper.selectBrandById(id);
+	}
 
-    /**
-     * 新增品牌
-     * 
-     * @param brand 品牌
-     * @return 结果
-     */
-    @Override
-    public int insertBrand(Brand brand)
-    {
-        brand.setCreateTime(DateUtils.getNowDate());
-        return brandMapper.insertBrand(brand);
-    }
+	@Override
+	public int insertBrand(Brand brand) {
+		return brandMapper.insertBrand(brand);
+	}
 
-    /**
-     * 修改品牌
-     * 
-     * @param brand 品牌
-     * @return 结果
-     */
-    @Override
-    public int updateBrand(Brand brand)
-    {
-        brand.setUpdateTime(DateUtils.getNowDate());
-        return brandMapper.updateBrand(brand);
-    }
+	@Override
+	public int updateBrand(Brand brand) {
+		return brandMapper.updateBrand(brand);
+	}
 
-    /**
-     * 批量删除品牌
-     * 
-     * @param ids 需要删除的品牌主键
-     * @return 结果
-     */
-    @Override
-    public int deleteBrandByIds(Long[] ids)
-    {
-        return brandMapper.deleteBrandByIds(ids);
-    }
-
-    /**
-     * 删除品牌信息
-     * 
-     * @param id 品牌主键
-     * @return 结果
-     */
-    @Override
-    public int deleteBrandById(Long id)
-    {
-        return brandMapper.deleteBrandById(id);
-    }
+	@Override
+	public int deleteBrandById(Long id) {
+		return brandMapper.deleteBrandById(id);
+	}
 }

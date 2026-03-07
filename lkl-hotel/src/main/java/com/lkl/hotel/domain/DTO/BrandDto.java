@@ -2,136 +2,135 @@ package com.lkl.hotel.domain.DTO;
 
 import com.lkl.common.annotation.Excel;
 import com.lkl.common.core.domain.BaseEntity;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
 
 public class BrandDto extends BaseEntity {
-    private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = 1L;
 
-    /** id */
-    private Long id;
+	/** id */
+	private Long id;
 
-    /** 所属集团 */
-    @Excel(name = "所属集团")
-    private Long groupId;
-    /** 所属集团名称 */
-    @Excel(name = "所属集团")
-    private String groupName;
+	/** 名称 */
+	@Excel(name = "名称")
+	private String name;
 
-    /** 名称 */
-    @Excel(name = "名称")
-    private String name;
+	/** 描述 */
+	@Excel(name = "描述")
+	private String description;
 
-    /** 编码 */
-    @Excel(name = "编码")
-    private String code;
+	/** 状态（0=正常，1=停用） */
+	@Excel(name = "状态", readConverterExp = "0=正常，1=停用")
+	private Integer status;
 
-    /** 所属区域 */
-    @Excel(name = "所属区域")
-    private String region;
+	/** 删除标志（0代表存在，2代表删除） */
+	private Integer delFlag;
 
-    /** logo */
-    @Excel(name = "logo")
-    private String logo;
+	/** 备注 */
+	@Excel(name = "备注")
+	private String remark;
 
-    /** 描述 */
-    @Excel(name = "描述")
-    private String description;
+	/** 管理员ID */
+	private Long managerId;
 
-    /** 状态（0=禁用，1=启用） */
-    @Excel(name = "状态", readConverterExp = "0==禁用，1=启用")
-    private String status;
+	/** 管理员 */
+	@Excel(name = "管理员")
+	private String manager;
 
-    /** 删除标志（0代表存在 2代表删除） */
-    private String delFlag;
+	/** 手机号 */
+	@Excel(name = "手机号")
+	private String phone;
 
-    public void setId(Long id)
-    {
-        this.id = id;
-    }
+	/** 登录名 */
+	@Excel(name = "登录名")
+	private String loginName;
 
-    public Long getId()
-    {
-        return id;
-    }
-    public void setGroupId(Long groupId)
-    {
-        this.groupId = groupId;
-    }
+	/** 登录密码 */
+	private String password;
 
-    public Long getGroupId()
-    {
-        return groupId;
-    }
-    public void setName(String name)
-    {
-        this.name = name;
-    }
+	public void setId(Long id) {
+		this.id = id;
+	}
 
-    public String getName()
-    {
-        return name;
-    }
-    public void setCode(String code)
-    {
-        this.code = code;
-    }
+	public Long getId() {
+		return id;
+	}
 
-    public String getCode()
-    {
-        return code;
-    }
-    public void setRegion(String region)
-    {
-        this.region = region;
-    }
+	public void setName(String name) {
+		this.name = name;
+	}
 
-    public String getRegion()
-    {
-        return region;
-    }
-    public void setLogo(String logo)
-    {
-        this.logo = logo;
-    }
+	public String getName() {
+		return name;
+	}
 
-    public String getLogo()
-    {
-        return logo;
-    }
-    public void setDescription(String description)
-    {
-        this.description = description;
-    }
+	public void setDescription(String description) {
+		this.description = description;
+	}
 
-    public String getDescription()
-    {
-        return description;
-    }
-    public void setStatus(String status)
-    {
-        this.status = status;
-    }
+	public String getDescription() {
+		return description;
+	}
 
-    public String getStatus()
-    {
-        return status;
-    }
-    public void setDelFlag(String delFlag)
-    {
-        this.delFlag = delFlag;
-    }
+	public void setStatus(Integer status) {
+		this.status = status;
+	}
 
-    public String getDelFlag()
-    {
-        return delFlag;
-    }
+	public Integer getStatus() {
+		return status;
+	}
 
-    public String getGroupName() {
-        return groupName;
-    }
+	public void setDelFlag(Integer delFlag) {
+		this.delFlag = delFlag;
+	}
 
-    public void setGroupName(String groupName) {
-        this.groupName = groupName;
-    }
+	public Integer getDelFlag() {
+		return delFlag;
+	}
+
+	public void setRemark(String remark) {
+		this.remark = remark;
+	}
+
+	public String getRemark() {
+		return remark;
+	}
+
+	public void setManagerId(Long managerId) {
+		this.managerId = managerId;
+	}
+
+	public Long getManagerId() {
+		return managerId;
+	}
+
+	public void setManager(String manager) {
+		this.manager = manager;
+	}
+
+	public String getManager() {
+		return manager;
+	}
+
+	public void setPhone(String phone) {
+		this.phone = phone;
+	}
+
+	public String getPhone() {
+		return phone;
+	}
+
+	public void setLoginName(String loginName) {
+		this.loginName = loginName;
+	}
+
+	public String getLoginName() {
+		return loginName;
+	}
+
+	public void setPassword(String password) {
+		this.password = password;
+	}
+
+	public String getPassword() {
+		return password;
+	}
 }

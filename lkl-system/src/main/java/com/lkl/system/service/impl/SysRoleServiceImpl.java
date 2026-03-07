@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.lkl.common.annotation.DataScope;
+import com.lkl.common.constant.RoleConstants;
 import com.lkl.common.constant.UserConstants;
 import com.lkl.common.core.domain.entity.SysRole;
 import com.lkl.common.core.domain.entity.SysUser;
@@ -137,6 +138,20 @@ public class SysRoleServiceImpl implements ISysRoleService
     public SysRole selectRoleById(Long roleId)
     {
         return roleMapper.selectRoleById(roleId);
+    }
+    
+    @Override
+    public SysRole getBrandManagerRole() {
+    	return selectRoleByKey(RoleConstants.ROLE_KEY_BRAND_MANAGER);
+    }
+    
+    @Override
+    public SysRole getStoreManagerRole() {
+    	return selectRoleByKey(RoleConstants.ROLE_KEY_STORE_MANAGER);
+    }
+    
+    private SysRole selectRoleByKey(String key) {
+    	return roleMapper.selectRoleByKey(key);
     }
 
     /**
