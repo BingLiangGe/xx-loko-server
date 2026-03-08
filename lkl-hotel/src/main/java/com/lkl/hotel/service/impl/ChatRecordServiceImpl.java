@@ -253,7 +253,7 @@ public class ChatRecordServiceImpl implements IChatRecordService
         return vo;
     }
 
-   public Page<ChatRecordVO> getChatMessagesByPhone(ChatRecordDTO dto){
+   public List<ChatRecordVO> getChatMessagesByPhone(ChatRecordDTO dto){
        return chatRecordMapper.getChatMessagesByPhone(dto);
     }
 

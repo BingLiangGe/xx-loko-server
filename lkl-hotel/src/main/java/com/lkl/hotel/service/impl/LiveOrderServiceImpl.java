@@ -214,7 +214,7 @@ public class LiveOrderServiceImpl implements ILiveOrderService
 //        new UpdateWrapper<Room>().eq("id", order.getRoomId()));
 
         //退房操作日志
-        operationLogService.saveLog(order.getId(), OperationType.CHECKOUT.toString(),"退房时间为："+order.getLiveOutAt());
+        operationLogService.saveLog(order.getId(), OperationType.CHECKOUT.toString(),"退房时间为："+DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS,order.getLiveOutAt()));
     }
 
     /**
@@ -245,7 +245,7 @@ public class LiveOrderServiceImpl implements ILiveOrderService
             throw new RuntimeException("入住单不存在");
         }
         //离店操作日志
-        operationLogService.saveLog(guest.getOrderId(), OperationType.REMOVE_GUEST.toString(),"客人："+guest.getName()+"离店，离店时间为："+now);
+        operationLogService.saveLog(guest.getOrderId(), OperationType.REMOVE_GUEST.toString(),"客人："+guest.getName()+"离店，离店时间为："+DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS,now));
 
 
         // 检查该订单下是否还有未离店的客人
@@ -270,7 +270,7 @@ public class LiveOrderServiceImpl implements ILiveOrderService
             roomMapper.updateCleanStateToDirty(order.getRoomId());
 
             //退房操作日志
-            operationLogService.saveLog(order.getId(), OperationType.CHECKOUT.toString(),"退房时间为："+order.getLiveOutAt());
+            operationLogService.saveLog(order.getId(), OperationType.CHECKOUT.toString(),"退房时间为："+DateUtils.parseDateToStr(DateUtils.YYYY_MM_DD_HH_MM_SS,order.getLiveOutAt()));
         }
     }
 
@@ -348,7 +348,7 @@ public class LiveOrderServiceImpl implements ILiveOrderService
         String oldRoomNo = roomMapper.selectRoomNoById(oldOrder.getRoomId()); // 👈 获取真实房号
         String newRoomNo = roomMapper.selectRoomNoById(newRoomId);
         // 如果需要审计原订单，可额外记一条（但非必须）
-        operationLogService.saveLog(oldOrder.getId(), OperationType.TRANSFER.name(), "已换房至 " + newRoomNo);
+//        operationLogService.saveLog(oldOrder.getId(), OperationType.TRANSFER.name(), "已换房至 " + newRoomNo);
 
         // ✅【关键】只记录一条换房日志，关联到 NEW ORDER（当前有效单）
         String desc = String.format(

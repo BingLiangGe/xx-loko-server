@@ -103,7 +103,7 @@ public interface ChatRecordMapper
      */
     List<ChatPhoneStatVO> statChatByPhoneWithUnread(ChatRecordDTO dto);
 
-    Page<ChatRecordVO> getChatMessagesByPhone(@Param("dto") ChatRecordDTO dto);
+    List<ChatRecordVO> getChatMessagesByPhone(@Param("dto") ChatRecordDTO dto);
 
     int markMessagesAsRead(@Param("storeId") Long storeId, @Param("phone") String phone,@Param("orderId") Long orderId);
 }

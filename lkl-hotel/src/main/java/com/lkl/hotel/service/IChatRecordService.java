@@ -107,7 +107,7 @@ public interface IChatRecordService
      */
     public void getGuestMessage(Long id);
 
-    public Page<ChatRecordVO> getChatMessagesByPhone(ChatRecordDTO dto);
+    public List<ChatRecordVO> getChatMessagesByPhone(ChatRecordDTO dto);
 
      public int markMessagesAsRead(Long storeId,String phone,Long orderId);
 

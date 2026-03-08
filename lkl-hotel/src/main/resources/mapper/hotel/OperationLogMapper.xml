@@ -107,6 +107,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="storeId != null and storeId != 0">
                 AND o.store_id = #{storeId}
             </if>
+            <!-- 按订单ID查询 -->
+            <if test="orderId != null and orderId != 0">
+                AND log.order_id = #{orderId}
+            </if>
 
             <!-- 按订单号查询（模糊 or 精确）-->
             <if test="orderCode != null and orderCode != ''">

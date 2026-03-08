@@ -8,6 +8,7 @@ public class OperationLogQueryDTO {
     private String operationType;
     private String beginTime;
     private String endTime;
+    private Long orderId;
 
     public Long getStoreId() {
         return storeId;
@@ -63,5 +64,13 @@ public class OperationLogQueryDTO {
 
     public void setEndTime(String endTime) {
         this.endTime = endTime;
+    }
+
+    public Long getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
     }
 }

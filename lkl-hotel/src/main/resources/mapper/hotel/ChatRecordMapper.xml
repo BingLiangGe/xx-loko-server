@@ -241,7 +241,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             AND m.order_id = #{dto.orderId}
         </if>
         ORDER BY m.createTime desc
-        LIMIT #{dto.pageSize} OFFSET #{dto.offset}
+
     </select>
 
     <update id="markMessagesAsRead">
