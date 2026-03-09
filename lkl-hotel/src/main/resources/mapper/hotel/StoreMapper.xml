@@ -39,6 +39,9 @@
         <result property="isElevator"        column="isElevator" />
         <result property="isFitness"         column="isFitness" />
         <result property="isLaundry"         column="isLaundry" />
+        <result property="cardSector"         column="cardSector" />
+        <result property="cardSectorPwd"         column="cardSectorPwd" />
+        <result property="baseId"         column="baseId" />
     </resultMap>
 
     <sql id="selectStoreVo">
@@ -47,7 +50,7 @@
             hotel_type, room_count, open_date, status, longitude, latitude, logo_url,
             contact_phone, contact_person, customer_phone, description, wifiName, wifiPWD,
             del_flag, create_by, create_time, update_by, update_time, remark,
-            isEntranceGuard, isElevator, isFitness, isLaundry
+            isEntranceGuard, isElevator, isFitness, isLaundry,cardSector,cardSectorPwd,baseId
         from h_store
     </sql>
 
@@ -63,6 +66,7 @@
             <if test="hotelType != null and hotelType != ''"> and hotel_type = #{hotelType}</if>
             <if test="openDate != null"> and open_date = #{openDate}</if>
             <if test="status != null and status != ''"> and status = #{status}</if>
+            <if test="baseId != null and baseId != ''"> and baseId = #{baseId}</if>
             <!-- 可选：如果需要按新字段查询，可在此添加条件 -->
             <!--
             <if test="isEntranceGuard != null"> and isEntranceGuard = #{isEntranceGuard}</if>

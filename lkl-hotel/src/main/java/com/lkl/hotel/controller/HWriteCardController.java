@@ -17,6 +17,7 @@ import com.lkl.common.utils.lock.LockUtil2;
 import com.lkl.hotel.domain.*;
 import com.lkl.hotel.mapper.HWriteCardMapper;
 import com.lkl.hotel.mapper.RoomMapper;
+import com.lkl.hotel.mapper.StoreMapper;
 import com.lkl.hotel.service.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,6 +62,9 @@ public class HWriteCardController extends BaseController {
 
     @Autowired
     private IStoreService storeService;
+
+    @Autowired
+    private StoreMapper storeMapper;
 
     @Autowired
     private ILiveOrderService liveOrderService;
@@ -286,7 +290,6 @@ public class HWriteCardController extends BaseController {
         //酒店id
         Long hotelId = hCardRecord.getHotelId();
 
-
         String cardNumber = hCardRecord.getCardNumber();
 
         String validTimeStr = hCardRecord.getValidTimeStr();
@@ -294,9 +297,18 @@ public class HWriteCardController extends BaseController {
 
         Store store = storeService.selectStoreById(hotelId);
         if (store == null) {
-            return success("酒店配置有误！");
+            return error("酒店配置有误！");
         }
 
+        if (cardNumber == null) {
+            return error("卡号没有读取到，请把卡片放到发卡器上！");
+        }
+
+        SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+
+        hCardRecord.setType("写卡器发卡");
+        hCardRecord.setValidTime(df.parse(validTimeStr));
+        hCardRecord.setCreateTime(new Date());
 
         //选楼层请求的参数
         //cardType  楼层卡
@@ -464,7 +476,8 @@ public class HWriteCardController extends BaseController {
             String header = "A4";
             String timeUTC = getUTCDateTime(dateTime);//这里拿订单id的截止入住时间去写到卡里去
 
-            String messageId = "123456";//
+
+            String messageId = baseId.substring(baseId.length() - 2, baseId.length());
 
             String body = messageId + timeUTC + build_num + floor_num + baseId + function_mode;
 
@@ -559,13 +572,12 @@ public class HWriteCardController extends BaseController {
             System.out.println("hotel_uuid:" + hotel_uuid);
 
 
-
             String header = "A4";
             String timeUTC = getUTCDateTime(dateTime);//这里拿订单id的截止入住时间去写到卡里去
 
 //            String timeUTC = getUTCDateTime("2026-02-20 14:00:00");
 //            String messageId = roomService.messageCode(roomId);
-            String messageId = "123456";//
+            String messageId = baseId.substring(2, baseId.length());
 
             String body = messageId + timeUTC + build_num + floor_num + baseId + function_mode;
 
@@ -613,11 +625,10 @@ public class HWriteCardController extends BaseController {
 //            cmdStr = header + body + pwd + crcStr;
 
 
-
-
-
-
         }
+
+
+        //制作通卡的全通卡的时候，要从 酒店配置表里面去拿基准id ，如果配置表里面没有，那就默认新增
 
         if (cardType.contains("全通卡")) {
 
@@ -629,6 +640,15 @@ public class HWriteCardController extends BaseController {
             String floor_num = "FFFF";
 //            String baseId = bId;
             String baseId = timeUTC; //这里用UTC 时间
+
+            if (store.getBaseId() == null) {
+                baseId=getUTCDateTime(df.format(new Date()));//当前时间
+                storeMapper.updateStoreBaseId(baseId, store.getId());
+            } else {
+                baseId = store.getBaseId();
+            }
+
+
             String function_mode = "";//   09=应急权限，0A=普通权限
 
             if (permission.contains("普通卡")) {
@@ -650,7 +670,7 @@ public class HWriteCardController extends BaseController {
 
 //            String timeUTC = getUTCDateTime("2026-02-20 14:00:00");
 //            String messageId = roomService.messageCode(roomId);
-            String messageId = "123456";//
+            String messageId = baseId.substring(2, baseId.length());
 
             String body = messageId + timeUTC + build_num + floor_num + baseId + function_mode;
 
@@ -714,10 +734,13 @@ public class HWriteCardController extends BaseController {
         //A4000051698D88800000000000000004008EB239
 
 
+
+
         //制通卡的
         //A4 123456 69ABC90D 01 0002 123456050C
         //D0816E000000000000000000000002
         //30000000000000000000000000000003
+
 
         //制房卡的
         //A4 000229 69AA6D60 00 0000 69AA37EE 04
@@ -865,7 +888,7 @@ public class HWriteCardController extends BaseController {
 
         } catch (Exception e) {
             e.printStackTrace();
-            return success("发卡指令错误");
+            return error("发卡指令错误");
 
         }
 
@@ -913,7 +936,7 @@ public class HWriteCardController extends BaseController {
 
         hCardRecord.setUpdateBy(user.getUserName());
 
-        //cardRecordService.insertHCardRecord(hCardRecord);
+        cardRecordService.insertHCardRecord(hCardRecord);
 
 
         return success(jsonObject);

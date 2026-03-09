@@ -19,10 +19,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateBy"    column="updateBy"    />
         <result property="cardType"    column="cardType"    />
         <result property="cardContent"    column="cardContent"    />
+        <result property="permission"    column="permission"    />
     </resultMap>
 
     <sql id="selectHCardRecordVo">
-        select id, hotelId, orderId, roomId, cardNumber, type, validTime, createTime, baseId, cmd, status, updateBy, cardType, cardContent from h_card_record
+        select id, hotelId, orderId, roomId, cardNumber, type, validTime, createTime, baseId, cmd, status, updateBy, cardType, cardContent,permission from h_card_record
     </sql>
 
     <select id="selectHCardRecordList" parameterType="HCardRecord" resultMap="HCardRecordResult">
@@ -41,6 +42,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateBy != null  and updateBy != ''"> and updateBy = #{updateBy}</if>
             <if test="cardType != null  and cardType != ''"> and cardType = #{cardType}</if>
             <if test="cardContent != null  and cardContent != ''"> and cardContent = #{cardContent}</if>
+            <if test="permission != null  and permission != ''"> and permission = #{permission}</if>
         </where>
 
         order by createTime desc
@@ -68,6 +70,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateBy != null">updateBy,</if>
             <if test="cardType != null">cardType,</if>
             <if test="cardContent != null">cardContent,</if>
+            <if test="permission != null">permission,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -84,6 +87,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateBy != null">#{updateBy},</if>
             <if test="cardType != null">#{cardType},</if>
             <if test="cardContent != null">#{cardContent},</if>
+            <if test="permission != null">#{permission},</if>
          </trim>
     </insert>
 
@@ -103,6 +107,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="updateBy != null">updateBy = #{updateBy},</if>
             <if test="cardType != null">cardType = #{cardType},</if>
             <if test="cardContent != null">cardContent = #{cardContent},</if>
+            <if test="permission != null">permission = #{permission},</if>
         </trim>
         where id = #{id}
     </update>

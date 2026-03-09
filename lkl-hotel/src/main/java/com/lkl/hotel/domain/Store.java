@@ -117,8 +117,38 @@ public class Store extends BaseEntity
     /** 是否开启洗衣房 */
     private Integer isLaundry;
 
+    private String cardSector;
 
-    public void setId(Long id) 
+    private String cardSectorPwd;
+
+    private String baseId;
+
+
+    public String getCardSector() {
+        return cardSector;
+    }
+
+    public void setCardSector(String cardSector) {
+        this.cardSector = cardSector;
+    }
+
+    public String getCardSectorPwd() {
+        return cardSectorPwd;
+    }
+
+    public void setCardSectorPwd(String cardSectorPwd) {
+        this.cardSectorPwd = cardSectorPwd;
+    }
+
+    public String getBaseId() {
+        return baseId;
+    }
+
+    public void setBaseId(String baseId) {
+        this.baseId = baseId;
+    }
+
+    public void setId(Long id)
     {
         this.id = id;
     }
