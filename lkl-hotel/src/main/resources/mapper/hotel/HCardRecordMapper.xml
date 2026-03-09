@@ -20,10 +20,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="cardType"    column="cardType"    />
         <result property="cardContent"    column="cardContent"    />
         <result property="permission"    column="permission"    />
+        <result property="floorArr"    column="floorArr"    />
+        <result property="buildArr"    column="buildArr"    />
     </resultMap>
 
     <sql id="selectHCardRecordVo">
-        select id, hotelId, orderId, roomId, cardNumber, type, validTime, createTime, baseId, cmd, status, updateBy, cardType, cardContent,permission from h_card_record
+        select id, hotelId, orderId, roomId, cardNumber, type, validTime, createTime, baseId, cmd, status, updateBy, cardType, cardContent,permission,floorArr,buildArr from h_card_record
     </sql>
 
     <select id="selectHCardRecordList" parameterType="HCardRecord" resultMap="HCardRecordResult">
@@ -43,6 +45,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="cardType != null  and cardType != ''"> and cardType = #{cardType}</if>
             <if test="cardContent != null  and cardContent != ''"> and cardContent = #{cardContent}</if>
             <if test="permission != null  and permission != ''"> and permission = #{permission}</if>
+            <if test="floorArr != null  and floorArr != ''"> and floorArr = #{floorArr}</if>
+            <if test="buildArr != null  and buildArr != ''"> and buildArr = #{buildArr}</if>
         </where>
 
         order by createTime desc
@@ -71,6 +75,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="cardType != null">cardType,</if>
             <if test="cardContent != null">cardContent,</if>
             <if test="permission != null">permission,</if>
+            <if test="floorArr != null">floorArr,</if>
+            <if test="buildArr != null">buildArr,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -88,6 +94,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="cardType != null">#{cardType},</if>
             <if test="cardContent != null">#{cardContent},</if>
             <if test="permission != null">#{permission},</if>
+            <if test="floorArr != null">#{floorArr},</if>
+            <if test="buildArr != null">#{buildArr},</if>
          </trim>
     </insert>
 
@@ -108,6 +116,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="cardType != null">cardType = #{cardType},</if>
             <if test="cardContent != null">cardContent = #{cardContent},</if>
             <if test="permission != null">permission = #{permission},</if>
+            <if test="floorArr != null">floorArr = #{floorArr},</if>
+            <if test="buildArr != null">buildArr = #{buildArr},</if>
         </trim>
         where id = #{id}
     </update>

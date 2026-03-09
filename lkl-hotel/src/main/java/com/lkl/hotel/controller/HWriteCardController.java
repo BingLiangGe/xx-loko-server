@@ -295,6 +295,8 @@ public class HWriteCardController extends BaseController {
         String validTimeStr = hCardRecord.getValidTimeStr();
         String permission = hCardRecord.getPermission();
 
+        Boolean deleteCard = hCardRecord.getDeleteCard();
+
         Store store = storeService.selectStoreById(hotelId);
         if (store == null) {
             return error("酒店配置有误！");
@@ -317,6 +319,7 @@ public class HWriteCardController extends BaseController {
         //permission 普通卡
         //hotelId  酒店id
         //cardNumber 卡号
+        //deleteCard 是否作废 false/true
 
 
         //选楼栋请求的参数
@@ -326,6 +329,7 @@ public class HWriteCardController extends BaseController {
         //permission 普通卡
         //hotelId  酒店id
         //cardNumber 卡号
+        //deleteCard 是否作废 false/true
 
 
         //选全通卡请求的参数
@@ -334,6 +338,7 @@ public class HWriteCardController extends BaseController {
         //permission 普通卡
         //hotelId  酒店id
         //cardNumber 卡号
+        //deleteCard 是否作废 false/true
 
         String floorNum = "";
         String buildNum = "";
@@ -342,6 +347,9 @@ public class HWriteCardController extends BaseController {
         String cmdStr = "";
 
         if (cardType.contains("楼层卡")) {
+
+            hCardRecord.setFloorArr(hCardRecord.getFloor());
+
             //这里根据酒店判断楼层卡的数量是不是一样多的，一样多的，就写楼栋卡
 
             List<Integer> buildList = new ArrayList<>();
@@ -390,6 +398,10 @@ public class HWriteCardController extends BaseController {
             buildList = new ArrayList<>(new LinkedHashSet<>(buildList));//1
             floorList = new ArrayList<>(new LinkedHashSet<>(floorList));//
 
+
+            if (buildList.size() != 1) {
+                return error("只能制作单栋楼层卡！");
+            }
 
             List<Integer> list1 = new ArrayList<>();
             List<Integer> list2 = new ArrayList<>();
@@ -460,7 +472,16 @@ public class HWriteCardController extends BaseController {
             String floor_num = floorNum;
 
 
-            String baseId = getUTCDateTime(dateTime);
+            String baseId = getUTCDateTime(df.format(new Date()));//当前时间
+
+            if (store.getBaseIdFloor() == null || deleteCard) {
+                baseId = getUTCDateTime(df.format(new Date()));//当前时间
+                storeMapper.updateStoreBaseIdFloor(baseId, store.getId());
+            } else {
+                baseId = store.getBaseIdFloor();
+            }
+
+
             String function_mode = "";//04 客户卡单开普通权限   03=应急权限，04=普通权限
             String hotel_uuid = store.getCode(); //店标识
             String macValue = cardNumber;
@@ -477,7 +498,8 @@ public class HWriteCardController extends BaseController {
             String timeUTC = getUTCDateTime(dateTime);//这里拿订单id的截止入住时间去写到卡里去
 
 
-            String messageId = baseId.substring(baseId.length() - 2, baseId.length());
+            String messageId = baseId.substring(2, baseId.length());
+
 
             String body = messageId + timeUTC + build_num + floor_num + baseId + function_mode;
 
@@ -494,6 +516,8 @@ public class HWriteCardController extends BaseController {
 
 
         if (cardType.contains("楼栋卡")) {
+
+            hCardRecord.setBuildArr(hCardRecord.getBuild());
 
             List<Integer> buildList = new ArrayList<>();
 
@@ -554,7 +578,9 @@ public class HWriteCardController extends BaseController {
 //            String baseId = bId;
 
             String dateTime = validTimeStr;
-            String baseId = getUTCDateTime(dateTime);
+            String baseId = getUTCDateTime(df.format(new Date()));//当前时间
+
+
             String function_mode = "";//07 楼栋普通权限   08=楼栋应急权限
 
             if (permission.contains("普通卡")) {
@@ -574,6 +600,14 @@ public class HWriteCardController extends BaseController {
 
             String header = "A4";
             String timeUTC = getUTCDateTime(dateTime);//这里拿订单id的截止入住时间去写到卡里去
+
+
+            if (store.getBaseIdBuild() == null || deleteCard) {
+                baseId = getUTCDateTime(df.format(new Date()));//当前时间
+                storeMapper.updateStoreBaseIdBuild(baseId, store.getId());
+            } else {
+                baseId = store.getBaseIdBuild();
+            }
 
 //            String timeUTC = getUTCDateTime("2026-02-20 14:00:00");
 //            String messageId = roomService.messageCode(roomId);
@@ -641,11 +675,11 @@ public class HWriteCardController extends BaseController {
 //            String baseId = bId;
             String baseId = timeUTC; //这里用UTC 时间
 
-            if (store.getBaseId() == null) {
-                baseId=getUTCDateTime(df.format(new Date()));//当前时间
-                storeMapper.updateStoreBaseId(baseId, store.getId());
+            if (store.getBaseIdGeneral() == null || deleteCard) {
+                baseId = getUTCDateTime(df.format(new Date()));//当前时间
+                storeMapper.updateStoreBaseIdGeneral(baseId, store.getId());
             } else {
-                baseId = store.getBaseId();
+                baseId = store.getBaseIdGeneral();
             }
 
 
@@ -732,8 +766,6 @@ public class HWriteCardController extends BaseController {
         //A40001546997F860000000000000000408C7795A
 
         //A4000051698D88800000000000000004008EB239
-
-
 
 
         //制通卡的
@@ -961,6 +993,8 @@ public class HWriteCardController extends BaseController {
         Store store = storeService.selectStoreById(hotelId);
         LiveOrder order = liveOrderService.selectLiveOrderById(orderId);
 
+        SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+
         String cType = "04";//默认04
         if (hCardRecord.getCardType().contains("应急卡")) {
             cType = "03";
@@ -986,24 +1020,37 @@ public class HWriteCardController extends BaseController {
 
         //这里生产指令 begin
 
+
         try {
 
             String bId = "";
+//            if (hCardRecord.getBaseId().contains("否")) {
+//                //从数据库拿
+//                bId = roomMapper.getRoomBaseId(roomId);
+//                if (bId == null) {
+//                    bId = getUTCTime();
+//                    roomMapper.updateRoomBaseId(bId, roomId);
+//                }
+//            } else {
+//                //=是  用UTC时间
+//                bId = getUTCTime();
+//                //更新数据库
+//                roomMapper.updateRoomBaseId(bId, roomId);
+//            }
+
             if (hCardRecord.getBaseId().contains("否")) {
-                //从数据库拿
-                bId = roomMapper.getRoomBaseId(roomId);
-                if (bId == null) {
-                    bId = getUTCTime();
-                    roomMapper.updateRoomBaseId(bId, roomId);
+                if (store.getBaseIdCustomer() == null) {
+                    bId = getUTCDateTime(df.format(new Date()));//当前时间
+                    storeMapper.updateStoreBaseIdCustomer(bId, store.getId());
+                } else {
+                    bId = store.getBaseIdCustomer();
                 }
             } else {
-                //=是  用UTC时间
-                bId = getUTCTime();
-
-                //更新数据库
-                roomMapper.updateRoomBaseId(bId, roomId);
-
+                bId = getUTCDateTime(df.format(new Date()));//当前时间
+                storeMapper.updateStoreBaseIdCustomer(bId, store.getId());
             }
+
+            hCardRecord.setBaseId(bId);
 
             String build_num = "00";
             String floor_num = "0000";

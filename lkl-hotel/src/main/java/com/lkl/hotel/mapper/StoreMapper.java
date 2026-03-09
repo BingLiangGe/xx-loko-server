@@ -16,8 +16,20 @@ import org.apache.ibatis.annotations.Update;
 @Mapper
 public interface StoreMapper {
 
-    @Update("update h_store set baseId=#{baseId} where id=#{id}")
-    Integer updateStoreBaseId(@Param("baseId") String baseId, @Param("id") Long id);
+    @Update("update h_store set baseIdGeneral=#{baseIdGeneral} where id=#{id}")
+    Integer updateStoreBaseIdGeneral(@Param("baseIdGeneral") String baseIdGeneral, @Param("id") Long id);
+
+    @Update("update h_store set baseIdCustomer=#{baseIdCustomer} where id=#{id}")
+    Integer updateStoreBaseIdCustomer(@Param("baseIdCustomer") String baseIdCustomer, @Param("id") Long id);
+
+
+    @Update("update h_store set baseIdFloor=#{baseIdFloor} where id=#{id}")
+    Integer updateStoreBaseIdFloor(@Param("baseIdFloor") String baseIdFloor, @Param("id") Long id);
+
+
+    @Update("update h_store set baseIdBuild=#{baseIdBuild} where id=#{id}")
+    Integer updateStoreBaseIdBuild(@Param("baseIdBuild") String baseIdBuild, @Param("id") Long id);
+
 
 
     /**

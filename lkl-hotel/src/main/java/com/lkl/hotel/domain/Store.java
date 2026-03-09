@@ -121,8 +121,43 @@ public class Store extends BaseEntity
 
     private String cardSectorPwd;
 
-    private String baseId;
+    private String baseIdGeneral;
+    private String baseIdCustomer;
+    private String baseIdFloor;
+    private String baseIdBuild;
 
+
+    public String getBaseIdGeneral() {
+        return baseIdGeneral;
+    }
+
+    public void setBaseIdGeneral(String baseIdGeneral) {
+        this.baseIdGeneral = baseIdGeneral;
+    }
+
+    public String getBaseIdCustomer() {
+        return baseIdCustomer;
+    }
+
+    public void setBaseIdCustomer(String baseIdCustomer) {
+        this.baseIdCustomer = baseIdCustomer;
+    }
+
+    public String getBaseIdFloor() {
+        return baseIdFloor;
+    }
+
+    public void setBaseIdFloor(String baseIdFloor) {
+        this.baseIdFloor = baseIdFloor;
+    }
+
+    public String getBaseIdBuild() {
+        return baseIdBuild;
+    }
+
+    public void setBaseIdBuild(String baseIdBuild) {
+        this.baseIdBuild = baseIdBuild;
+    }
 
     public String getCardSector() {
         return cardSector;
@@ -140,13 +175,6 @@ public class Store extends BaseEntity
         this.cardSectorPwd = cardSectorPwd;
     }
 
-    public String getBaseId() {
-        return baseId;
-    }
-
-    public void setBaseId(String baseId) {
-        this.baseId = baseId;
-    }
 
     public void setId(Long id)
     {
