@@ -36,7 +36,7 @@ public class BaseEntity implements Serializable
     private Date updateTime;
 
     /** 备注 */
-    private String remark;
+    public String remark;
 
     /** 请求参数 */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)

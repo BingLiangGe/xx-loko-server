@@ -11,9 +11,23 @@ public class StoreDto extends Store {
     @Excel(name = "品牌", sort = 1)
     private String brand;
 
-    /** 酒店类型 */
-    @Excel(name = "酒店类型")
-    private String type;
+	/** 管理员ID */
+	private Long managerId;
+
+	/** 管理员 */
+	@Excel(name = "管理员", sort = 11)
+	private String manager;
+
+	/** 手机号 */
+	@Excel(name = "手机号", sort = 12)
+	private String phone;
+
+	/** 登录名 */
+	@Excel(name = "登录名", sort = 13)
+	private String loginName;
+
+	/** 登录密码 */
+	private String password;
     
     public void setBrand(String brand) {
     	this.brand = brand;
@@ -22,12 +36,44 @@ public class StoreDto extends Store {
     public String getBrand() {
     	return brand;
     }
-    
-    public void setType(String type) {
-    	this.type = type;
-    }
-    
-    public String getType() {
-    	return type;
-    }
+
+	public void setManagerId(Long managerId) {
+		this.managerId = managerId;
+	}
+
+	public Long getManagerId() {
+		return managerId;
+	}
+
+	public void setManager(String manager) {
+		this.manager = manager;
+	}
+
+	public String getManager() {
+		return manager;
+	}
+
+	public void setPhone(String phone) {
+		this.phone = phone;
+	}
+
+	public String getPhone() {
+		return phone;
+	}
+
+	public void setLoginName(String loginName) {
+		this.loginName = loginName;
+	}
+
+	public String getLoginName() {
+		return loginName;
+	}
+
+	public void setPassword(String password) {
+		this.password = password;
+	}
+
+	public String getPassword() {
+		return password;
+	}
 }

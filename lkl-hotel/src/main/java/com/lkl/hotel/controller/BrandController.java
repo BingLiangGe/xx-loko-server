@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.lkl.common.annotation.Log;
+import com.lkl.common.constant.UserConstants;
 import com.lkl.common.core.controller.BaseController;
 import com.lkl.common.core.domain.AjaxResult;
 import com.lkl.common.core.domain.entity.SysRole;
@@ -55,8 +56,10 @@ public class BrandController extends BaseController {
 	 */
 	@PreAuthorize("@ss.hasPermi('hotel:brand:list')")
 	@GetMapping("/list")
-	public TableDataInfo list(@RequestParam(required = false) String name,
+	public TableDataInfo list(
+			@RequestParam(required = false) String name,
 			@RequestParam(required = false) Integer status) {
+		
 		startPage();
 		List<BrandDto> list = brandService.selectBrandList(name, status);
 		return getDataTable(list);
@@ -68,8 +71,10 @@ public class BrandController extends BaseController {
 	@PreAuthorize("@ss.hasPermi('hotel:brand:export')")
 	@Log(title = "品牌", businessType = BusinessType.EXPORT)
 	@PostMapping("/export")
-	public void export(HttpServletResponse response, @RequestParam(required = false) String name,
+	public void export(HttpServletResponse response, 
+			@RequestParam(required = false) String name,
 			@RequestParam(required = false) Integer status) {
+		
 		List<BrandDto> list = brandService.selectBrandList(name, status);
 		ExcelUtil<BrandDto> util = new ExcelUtil<BrandDto>(BrandDto.class);
 		util.exportExcel(response, list, "品牌数据");
@@ -96,17 +101,28 @@ public class BrandController extends BaseController {
 				|| StringUtils.isEmpty(brand.getPassword())) {
 			return error("品牌数据不完整");
 		}
+		
+		Brand b = new Brand();
+		b.setName(StringUtils.trim(brand.getName()));
+		b.setStatus(brand.getStatus());
+		b.setDescription(StringUtils.trim(brand.getDescription()));
+		b.setRemark(StringUtils.trim(brand.getRemark()));
+		
+		boolean unique = brandService.checkNameUnique(null, b.getName());
+		if (!unique) {
+			return error("品牌名称已存在");
+		}
 
-		SysUser user = new SysUser();
-		user.setUserName(StringUtils.trim(brand.getLoginName()));
-		user.setPhonenumber(StringUtils.trim(brand.getPhone()));
+		SysUser u = new SysUser();
+		u.setUserName(StringUtils.trim(brand.getLoginName()));
+		u.setPhonenumber(StringUtils.trim(brand.getPhone()));
 
-		boolean unique = userService.checkPhoneUnique(user);
+		unique = userService.checkPhoneUnique(u);
 		if (!unique) {
 			return error("手机号码已存在");
 		}
 
-		unique = userService.checkUserNameUnique(user);
+		unique = userService.checkUserNameUnique(u);
 		if (!unique) {
 			return error("登录名已存在");
 		}
@@ -116,24 +132,24 @@ public class BrandController extends BaseController {
 			return error("品牌管理员角色不存在");
 		}
 
-		user.setNickName(StringUtils.trim(brand.getManager()));
-		user.setPassword(StringUtils.trim(brand.getPassword()));
-		user.setRoleIds(new Long[] { role.getRoleId() });
-		user.setCreateBy(SecurityUtils.getLoginUser().getUsername());
-		user.setCreateTime(DateUtils.getNowDate());
-		userService.insertUser(user);
+		b.setDelFlag(0);
+		b.setCreateBy(getUsername());
+		b.setCreateTime(DateUtils.getNowDate());
+		int result = brandService.insertBrand(b);
 
-		if (user.getUserId() == null) {
-			return error("创建品牌管理员失败");
-		}
+		u.setNickName(StringUtils.trim(brand.getManager()));
+		u.setPassword(StringUtils.trim(brand.getPassword()));
+		u.setUserType(UserConstants.USER_TYPE_HOTEL);
+		u.setRoleIds(new Long[] { role.getRoleId() });
+		u.setCreateBy(SecurityUtils.getLoginUser().getUsername());
+		u.setCreateTime(DateUtils.getNowDate());
+		u.setBrandId(b.getId());
+		u.setManager(UserConstants.DEFAULT_MANAGER);
+		userService.insertUser(u);
+		
+		//TODO 后期加入事务
 
-		Brand entity = toEntity(brand);
-		entity.setDelFlag(0);
-		entity.setCreateBy(getUsername());
-		entity.setCreateTime(DateUtils.getNowDate());
-		entity.setManagerId(user.getUserId());
-
-		return toAjax(brandService.insertBrand(entity));
+		return toAjax(result);
 	}
 
 	/**
@@ -148,38 +164,51 @@ public class BrandController extends BaseController {
 				|| StringUtils.isEmpty(brand.getPhone()) || StringUtils.isEmpty(brand.getLoginName())) {
 			return error("品牌数据不完整");
 		}
+		
+		Brand b = new Brand();
+		b.setId(brand.getId());
+		b.setName(StringUtils.trim(brand.getName()));
+		b.setStatus(brand.getStatus());
+		b.setDescription(StringUtils.trim(brand.getDescription()));
+		b.setRemark(StringUtils.trim(brand.getRemark()));
+		
+		boolean unique = brandService.checkNameUnique(b.getId(), b.getName());
+		if (!unique) {
+			return error("品牌名称已存在");
+		}
 
-		SysUser user = new SysUser();
-		user.setUserId(brand.getManagerId());
-		user.setUserName(StringUtils.trim(brand.getLoginName()));
-		user.setPhonenumber(StringUtils.trim(brand.getPhone()));
+		SysUser u = new SysUser();
+		u.setUserId(brand.getManagerId());
+		u.setUserName(StringUtils.trim(brand.getLoginName()));
+		u.setPhonenumber(StringUtils.trim(brand.getPhone()));
 
-		boolean unique = userService.checkPhoneUnique(user);
+		unique = userService.checkPhoneUnique(u);
 		if (!unique) {
 			return error("手机号码已存在");
 		}
 
-		unique = userService.checkUserNameUnique(user);
+		unique = userService.checkUserNameUnique(u);
 		if (!unique) {
 			return error("登录名已存在");
 		}
 
-		user.setNickName(StringUtils.trim(brand.getManager()));
-		user.setPassword(StringUtils.trim(brand.getPassword()));
-
-		SysUser dbUser = userService.selectUserById(brand.getManagerId());
-		if (!user.getNickName().equals(dbUser.getNickName()) || !user.getPhonenumber().equals(dbUser.getPhonenumber())
-				|| !user.getUserName().endsWith(dbUser.getUserName()) || StringUtils.isNotEmpty(user.getPassword())) {
-			user.setUpdateBy(getUsername());
-			user.setUpdateTime(DateUtils.getNowDate());
-			userService.updateUserProfile(user);
+		u.setNickName(StringUtils.trim(brand.getManager()));
+		if (StringUtils.isNotEmpty(brand.getPassword())) {
+			u.setPassword(SecurityUtils.encryptPassword(StringUtils.trim(brand.getPassword())));
 		}
 
-		Brand entity = toEntity(brand);
-		entity.setUpdateBy(getUsername());
-		entity.setUpdateTime(DateUtils.getNowDate());
+		SysUser du = userService.selectUserById(brand.getManagerId());
+		if (!u.getNickName().equals(du.getNickName()) || !u.getPhonenumber().equals(du.getPhonenumber())
+				|| !u.getUserName().endsWith(du.getUserName()) || StringUtils.isNotEmpty(u.getPassword())) {
+			u.setUpdateBy(getUsername());
+			u.setUpdateTime(DateUtils.getNowDate());
+			userService.updateUserProfile(u);
+		}
 
-		return toAjax(brandService.updateBrand(entity));
+		b.setUpdateBy(getUsername());
+		b.setUpdateTime(DateUtils.getNowDate());
+
+		return toAjax(brandService.updateBrand(b));
 	}
 
 	/**
@@ -190,16 +219,5 @@ public class BrandController extends BaseController {
 	@DeleteMapping("/{id}")
 	public AjaxResult remove(@PathVariable Long id) {
 		return toAjax(brandService.deleteBrandById(id));
-	}
-
-	private Brand toEntity(BrandDto d) {
-		Brand b = new Brand();
-		b.setId(d.getId());
-		b.setName(StringUtils.trim(d.getName()));
-		b.setDescription(StringUtils.trim(d.getDescription()));
-		b.setStatus(d.getStatus());
-		b.setRemark(StringUtils.trim(d.getRemark()));
-		b.setManagerId(d.getManagerId());
-		return b;
 	}
 }

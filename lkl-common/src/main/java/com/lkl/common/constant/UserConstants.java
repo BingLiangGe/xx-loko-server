@@ -78,4 +78,15 @@ public class UserConstants
      */
     public static final int PASSWORD_MIN_LENGTH = 5;
     public static final int PASSWORD_MAX_LENGTH = 20;
+    
+    /**
+     * 0平台用户，1酒店端用户
+     */
+    public static final int USER_TYPE_PLATFORM = 0;
+    public static final int USER_TYPE_HOTEL = 1;
+    
+    /**
+     * 默认管理员标识
+     */
+    public static final int DEFAULT_MANAGER = 0;
 }

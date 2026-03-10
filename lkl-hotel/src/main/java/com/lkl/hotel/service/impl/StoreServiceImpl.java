@@ -1,96 +1,84 @@
 package com.lkl.hotel.service.impl;
 
 import java.util.List;
-import com.lkl.common.utils.DateUtils;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.lkl.hotel.mapper.StoreMapper;
+
+import com.lkl.common.constant.UserConstants;
+import com.lkl.common.utils.DateUtils;
 import com.lkl.hotel.domain.Store;
+import com.lkl.hotel.domain.DTO.StoreDto;
+import com.lkl.hotel.mapper.StoreMapper;
 import com.lkl.hotel.service.IStoreService;
 
 /**
  * 门店Service业务层处理
- * 
+ *
  * @author lkl
  * @date 2025-05-16
  */
 @Service
-public class StoreServiceImpl implements IStoreService 
-{
+public class StoreServiceImpl implements IStoreService {
     @Autowired
     private StoreMapper storeMapper;
 
-    /**
-     * 查询门店
-     * 
-     * @param id 门店主键
-     * @return 门店
-     */
     @Override
-    public Store selectStoreById(Long id)
-    {
-        return storeMapper.selectStoreById(id);
+    public List<StoreDto> queryStoreList(Store store) {
+        return storeMapper.selectStoreDtoList(store);
     }
 
-    /**
-     * 查询门店列表
-     * 
-     * @param store 门店
-     * @return 门店
-     */
     @Override
-    public List<Store> selectStoreList(Store store)
-    {
+    public List<Store> selectStoreList(Store store) {
         return storeMapper.selectStoreList(store);
     }
 
-    /**
-     * 新增门店
-     * 
-     * @param store 门店
-     * @return 结果
-     */
     @Override
-    public int insertStore(Store store)
-    {
+    public Store selectStoreById(Long id) {
+        return storeMapper.selectStoreById(id);
+    }
+
+    @Override
+    public StoreDto selectStoreDtoById(Long id) {
+        return storeMapper.selectStoreDtoById(id);
+    }
+
+    @Override
+    public boolean checkNameUnique(Long brandId, Long id, String name) {
+        List<Store> list = storeMapper.selectStoreByName(brandId, name);
+        if (list == null || list.isEmpty()) {
+            return UserConstants.UNIQUE;
+        } else if (id == null) {
+            return UserConstants.NOT_UNIQUE;
+        } else {
+            for (Store s : list) {
+                if (!s.getId().equals(id)) {
+                    return UserConstants.NOT_UNIQUE;
+                }
+            }
+        }
+        return UserConstants.UNIQUE;
+    }
+
+    @Override
+    public int insertStore(Store store) {
         store.setCreateTime(DateUtils.getNowDate());
         return storeMapper.insertStore(store);
     }
 
-    /**
-     * 修改门店
-     * 
-     * @param store 门店
-     * @return 结果
-     */
     @Override
-    public int updateStore(Store store)
-    {
+    public int updateStore(Store store) {
         store.setUpdateTime(DateUtils.getNowDate());
         return storeMapper.updateStore(store);
     }
 
-    /**
-     * 批量删除门店
-     * 
-     * @param ids 需要删除的门店主键
-     * @return 结果
-     */
     @Override
-    public int deleteStoreByIds(Long[] ids)
-    {
-        return storeMapper.deleteStoreByIds(ids);
+    public int deleteStoreById(Long id) {
+        return storeMapper.deleteStoreById(id);
     }
 
-    /**
-     * 删除门店信息
-     * 
-     * @param id 门店主键
-     * @return 结果
-     */
     @Override
-    public int deleteStoreById(Long id)
-    {
-        return storeMapper.deleteStoreById(id);
+    public int deleteStoreByIds(Long[] ids) {
+        return storeMapper.deleteStoreByIds(ids);
     }
 }
