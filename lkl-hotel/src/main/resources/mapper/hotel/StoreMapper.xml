@@ -39,13 +39,61 @@
         <result property="isElevator"        column="isElevator" />
         <result property="isFitness"         column="isFitness" />
         <result property="isLaundry"         column="isLaundry" />
-        <result property="cardSector"         column="cardSector" />
-        <result property="cardSectorPwd"         column="cardSectorPwd" />
-        <result property="baseIdGeneral"         column="baseIdGeneral" />
-        <result property="baseIdCustomer"         column="baseIdCustomer" />
-        <result property="baseIdFloor"         column="baseIdFloor" />
-        <result property="baseIdBuild"         column="baseIdBuild" />
+        <result property="cardSector"        column="cardSector" />
+        <result property="cardSectorPwd"     column="cardSectorPwd" />
+        <result property="baseIdGeneral"     column="baseIdGeneral" />
+        <result property="baseIdCustomer"    column="baseIdCustomer" />
+        <result property="baseIdFloor"       column="baseIdFloor" />
+        <result property="baseIdBuild"       column="baseIdBuild" />
     </resultMap>
+
+    <resultMap id="StoreDtoResult" type="com.lkl.hotel.domain.DTO.StoreDto" extends="StoreResult">
+        <result property="brand" column="brand" />
+        <result property="managerId" column="manager_id" />
+        <result property="manager" column="manager" />
+        <result property="phone" column="phone" />
+        <result property="loginName" column="login_name" />
+    </resultMap>
+    
+    <sql id="selectStoreDto">
+        SELECT
+        s.id,
+        s.brand_id,
+        b.`name` AS brand,
+        s.`name`,
+        s.address,
+        s.`code`,
+        s.hotel_type,
+        s.`status`,
+        s.customer_phone,
+        s.email,
+        s.remark,
+        u.user_id AS manager_id,
+        u.nick_name AS manager,
+        u.phonenumber AS phone,
+        u.user_name AS login_name
+        FROM h_store s
+        LEFT JOIN h_brand b ON s.brand_id = b.id
+        LEFT JOIN sys_user u ON s.id = u.store_id AND u.manager = 0
+    </sql>
+
+    <select id="selectStoreDtoList" parameterType="Store" resultMap="StoreDtoResult">
+        <include refid="selectStoreDto"/>
+        WHERE s.del_flag = 0
+        <if test="brandId != null"> AND s.brand_id = #{brandId}</if>
+        <if test="name != null and name != ''"> AND s.name LIKE CONCAT('%', #{name}, '%')</if>
+        <if test="hotelType != null"> AND s.hotel_type = #{hotelType}</if>
+        <if test="status != null"> AND s.status = #{status}</if>
+    </select>
+    
+    <select id="selectStoreDtoById" parameterType="Long" resultMap="StoreDtoResult">
+        <include refid="selectStoreDto"/>
+        WHERE s.id = #{id}
+    </select>
+
+    <select id="selectStoreByName" resultMap="StoreResult">
+        SELECT id, `name` FROM h_store WHERE brand_id = #{brandId} AND `name` = #{name} AND del_flag = '0'
+    </select>
 
     <sql id="selectStoreVo">
         select

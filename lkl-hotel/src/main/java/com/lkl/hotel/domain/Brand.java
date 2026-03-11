@@ -2,6 +2,8 @@ package com.lkl.hotel.domain;
 
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
+
+import com.lkl.common.annotation.Excel;
 import com.lkl.common.core.domain.BaseEntity;
 
 /**
@@ -18,19 +20,23 @@ public class Brand extends BaseEntity
     private Long id;
 
     /** 名称 */
+    @Excel(name = "名称", sort = 1)
     private String name;
 
     /** 描述 */
+    @Excel(name = "描述", sort = 2)
     private String description;
 
     /** 状态（0=正常，1=停用） */
+    @Excel(name = "状态", dictType = "sys_normal_disable", sort = 3)
     private Integer status;
 
     /** 删除标志（0代表存在，2代表删除）） */
     private Integer delFlag;
-
-    /** 管理员用户ID */
-    private Long managerId;
+    
+    /** 备注 */
+    @Excel(name = "备注", sort = 4)
+    private String remark;
 
     public void setId(Long id) 
     {
@@ -78,12 +84,14 @@ public class Brand extends BaseEntity
         return delFlag;
     }
 
-    public Long getManagerId() {
-        return managerId;
+    public String getRemark()
+    {
+        return remark;
     }
 
-    public void setManagerId(Long managerId) {
-        this.managerId = managerId;
+    public void setRemark(String remark)
+    {
+        this.remark = remark;
     }
 
     @Override
@@ -99,7 +107,6 @@ public class Brand extends BaseEntity
             .append("updateBy", getUpdateBy())
             .append("updateTime", getUpdateTime())
             .append("remark", getRemark())
-            .append("managerId", getManagerId())
             .toString();
     }
 }

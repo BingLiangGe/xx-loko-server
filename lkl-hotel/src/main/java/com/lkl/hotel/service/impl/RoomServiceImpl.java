@@ -11,30 +11,43 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import javax.servlet.http.HttpServletResponse;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.lkl.common.config.RuoYiConfig;
 import com.lkl.common.exception.ServiceException;
 import com.lkl.common.utils.DateUtils;
 import com.lkl.common.utils.SecurityUtils;
 import com.lkl.common.utils.StringUtils;
-import com.lkl.hotel.domain.*;
+import com.lkl.hotel.domain.Build;
+import com.lkl.hotel.domain.Floor;
+import com.lkl.hotel.domain.Guests;
+import com.lkl.hotel.domain.LiveOrder;
+import com.lkl.hotel.domain.Room;
+import com.lkl.hotel.domain.RoomType;
+import com.lkl.hotel.domain.Store;
 import com.lkl.hotel.domain.DTO.CleanStateDTO;
 import com.lkl.hotel.domain.DTO.LiveOrderDTO;
 import com.lkl.hotel.domain.DTO.RoomCreateDTO;
 import com.lkl.hotel.domain.DTO.RoomDTO;
 import com.lkl.hotel.domain.VO.RoomVO;
 import com.lkl.hotel.domain.VO.RoomVO2;
-import com.lkl.hotel.mapper.*;
+import com.lkl.hotel.mapper.BuildMapper;
+import com.lkl.hotel.mapper.FloorMapper;
+import com.lkl.hotel.mapper.GuestsMapper;
+import com.lkl.hotel.mapper.LiveOrderMapper;
+import com.lkl.hotel.mapper.OrderGuestMapper;
+import com.lkl.hotel.mapper.RoomMapper;
+import com.lkl.hotel.mapper.RoomTypeMapper;
+import com.lkl.hotel.mapper.StoreMapper;
 import com.lkl.hotel.service.IOperationLogService;
-import com.lkl.hotel.utils.OperationType;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import com.lkl.hotel.service.IRoomService;
-import org.springframework.transaction.annotation.Transactional;
-
-import javax.servlet.http.HttpServletResponse;
-import javax.xml.crypto.Data;
+import com.lkl.hotel.utils.OperationType;
 
 /**
  * 房间Service业务层处理
@@ -68,14 +81,12 @@ public class RoomServiceImpl implements IRoomService {
     @Autowired
     private IOperationLogService operationLogService;
 
-
-    //自增指令号
+    // 自增指令号
     @Override
     public String messageCode(Long id) {
         String number = "";
 
-
-        //先查询
+        // 先查询
         Room room = roomMapper.selectRoomById(id);
         if (room != null) {
 
@@ -150,7 +161,6 @@ public class RoomServiceImpl implements IRoomService {
         return roomMapper.selectRoomList2(room);
     }
 
-
     /**
      * 查询房间列表
      *
@@ -175,7 +185,6 @@ public class RoomServiceImpl implements IRoomService {
         return list;
     }
 
-
     /**
      * 新增房间
      *
@@ -199,9 +208,7 @@ public class RoomServiceImpl implements IRoomService {
     public int checkInRoom(LiveOrderDTO orderDTO) {
         // 🔑【关键】校验房间是否已被占用
         Date currentDate = new Date();// 当前时间
-        boolean isOccupied = liveOrderMapper.existsActiveOrderInRoom(
-                orderDTO.getRoomId(),
-                currentDate// 当前时间
+        boolean isOccupied = liveOrderMapper.existsActiveOrderInRoom(orderDTO.getRoomId(), currentDate// 当前时间
         );
         if (isOccupied) {
             throw new ServiceException("该房间已被占用，无法办理入住");
@@ -222,9 +229,7 @@ public class RoomServiceImpl implements IRoomService {
             Long liveId = order.getId();
 
             // 4. 生成订单号（使用刚插入的 ID）
-            String code = "RZ" +
-                    DateUtils.parseDateToStr("yyyyMMdd", currentDate) +
-                    String.format("%08d", liveId);
+            String code = "RZ" + DateUtils.parseDateToStr("yyyyMMdd", currentDate) + String.format("%08d", liveId);
 
             // 5. 更新订单号
             order.setCode(code);
@@ -238,14 +243,14 @@ public class RoomServiceImpl implements IRoomService {
             guests.setIdNumber(orderDTO.getIdNumber());
             guests.setLiveInAt(orderDTO.getLiveInAt());
             guests.setIsMain(1);
-            guests.setStatus(1);//已入住
+            guests.setStatus(1);// 已入住
             guests.setCreateTime(DateUtils.getNowDate());
             guests.setCreateBy(SecurityUtils.getUsername());
             guestsMapper.insertGuests(guests);
 
             // 创建订单日志
-            operationLogService.saveLog(order.getId(), OperationType.CREATE.name(), "创建入住单成功，新增入住人：" + guests.getName());
-
+            operationLogService.saveLog(order.getId(), OperationType.CREATE.name(),
+                "创建入住单成功，新增入住人：" + guests.getName());
 
         } catch (Exception e) {
             String msg = "<br/>" + orderDTO.getRoomId() + "房入住办理失败";
@@ -260,6 +265,7 @@ public class RoomServiceImpl implements IRoomService {
      *
      * @param roomId
      */
+    @Override
     public void updateToClean(long roomId) {
         roomMapper.updateCleanStateToClean(roomId);
     }
@@ -269,6 +275,7 @@ public class RoomServiceImpl implements IRoomService {
      *
      * @param roomId
      */
+    @Override
     public void updateToDirty(long roomId) {
         roomMapper.updateCleanStateToClean(roomId);
     }
@@ -279,6 +286,7 @@ public class RoomServiceImpl implements IRoomService {
      * @param roomId
      * @param cleanState
      */
+    @Override
     public void cleaned(CleanStateDTO dto) {
         roomMapper.cleaned(dto.getId(), dto.getCleanState());
     }
@@ -316,7 +324,6 @@ public class RoomServiceImpl implements IRoomService {
     public int deleteRoomById(Long id) {
         return roomMapper.deleteRoomById(id);
     }
-
 
     // 成功数量
     private int successNum = 0;
@@ -363,9 +370,8 @@ public class RoomServiceImpl implements IRoomService {
 
                 // 3. 核心逻辑：将“名称”转换为“ID”
                 // 转换 门店名称 -> 门店ID
-                Store store = storeList.stream()
-                        .filter(s -> s.getName().equals(roomDTO.getStoreName()))
-                        .findFirst().orElse(null);
+                Store store =
+                    storeList.stream().filter(s -> s.getName().equals(roomDTO.getStoreName())).findFirst().orElse(null);
                 if (store == null) {
                     addFailureMsg(failureMsg, "门店名称【" + roomDTO.getStoreName() + "】不存在");
                     continue;
@@ -374,20 +380,19 @@ public class RoomServiceImpl implements IRoomService {
 
                 // 转换 楼栋名称 -> 楼栋ID
                 Build build = buildList.stream()
-                        .filter(b -> b.getName().equals(roomDTO.getBuildName())
-                                && b.getStoreId().equals(store.getId())) // 假设楼栋属于门店
-                        .findFirst().orElse(null);
+                    .filter(b -> b.getName().equals(roomDTO.getBuildName()) && b.getStoreId().equals(store.getId())) // 假设楼栋属于门店
+                    .findFirst().orElse(null);
                 if (build == null) {
-                    addFailureMsg(failureMsg, "楼栋【" + roomDTO.getBuildName() + "】在门店【" + roomDTO.getStoreName() + "】下不存在");
+                    addFailureMsg(failureMsg,
+                        "楼栋【" + roomDTO.getBuildName() + "】在门店【" + roomDTO.getStoreName() + "】下不存在");
                     continue;
                 }
                 roomDTO.setBuildId(build.getId());
 
                 // 转换 楼层名称 -> 楼层ID
                 Floor floor = floorList.stream()
-                        .filter(f -> f.getName().equals(roomDTO.getFloorName())
-                                && f.getBuildId().equals(build.getId()))
-                        .findFirst().orElse(null);
+                    .filter(f -> f.getName().equals(roomDTO.getFloorName()) && f.getBuildId().equals(build.getId()))
+                    .findFirst().orElse(null);
                 // 这里可以加个判断，如果楼层不存在是否自动创建？或者直接报错
                 if (floor == null) {
                     addFailureMsg(failureMsg, "楼层【" + roomDTO.getFloorName() + "】不存在");
@@ -396,9 +401,8 @@ public class RoomServiceImpl implements IRoomService {
                 roomDTO.setFloorId(floor.getId());
 
                 // 转换 房型名称 -> 房型ID
-                RoomType type = typeList.stream()
-                        .filter(t -> t.getName().equals(roomDTO.getTypeName()))
-                        .findFirst().orElse(null);
+                RoomType type =
+                    typeList.stream().filter(t -> t.getName().equals(roomDTO.getTypeName())).findFirst().orElse(null);
                 if (type == null) {
                     addFailureMsg(failureMsg, "房型【" + roomDTO.getTypeName() + "】不存在");
                     continue;
@@ -406,7 +410,8 @@ public class RoomServiceImpl implements IRoomService {
                 roomDTO.setTypeId(type.getId());
 
                 // 4. 检查房间是否已存在 (根据 门店+楼栋+房间号 唯一确定)
-                Room existingRoom = roomMapper.selectRoomByUniqueKey(roomDTO.getStoreId(), roomDTO.getBuildId(), roomDTO.getNum());
+                Room existingRoom =
+                    roomMapper.selectRoomByUniqueKey(roomDTO.getStoreId(), roomDTO.getBuildId(), roomDTO.getNum());
 
                 // 转换 DTO → Entity
                 Room room = convertToRoom(roomDTO, operName);
@@ -479,10 +484,10 @@ public class RoomServiceImpl implements IRoomService {
         room.setName(StringUtils.isNotBlank(dto.getNickNum()) ? dto.getNickNum() : dto.getNum());
 
         // 默认状态（根据业务需求调整）
-        room.setStatus("1");        // 启用
-        room.setLiveStatus("2");    // 空房
-        room.setCleanState("1");    // 干净房
-        room.setDelFlag("0");       // 未删除
+        room.setStatus("1"); // 启用
+        room.setLiveStatus("2"); // 空房
+        room.setCleanState("1"); // 干净房
+        room.setDelFlag("0"); // 未删除
 
         // 操作人（BaseEntity 中的字段）
         if (dto.getId() == null) {
@@ -493,7 +498,6 @@ public class RoomServiceImpl implements IRoomService {
 
         return room;
     }
-
 
     @Override
     public void downloadTemplate(HttpServletResponse response) throws IOException {
@@ -514,7 +518,7 @@ public class RoomServiceImpl implements IRoomService {
 
         // 写入输出流
         try (InputStream inputStream = Files.newInputStream(templatePath);
-             OutputStream outputStream = response.getOutputStream()) {
+            OutputStream outputStream = response.getOutputStream()) {
             byte[] buffer = new byte[1024];
             int bytesRead;
             while ((bytesRead = inputStream.read(buffer)) != -1) {
@@ -537,6 +541,7 @@ public class RoomServiceImpl implements IRoomService {
      *
      * @param dtos
      */
+    @Override
     @Transactional
     public void batchAddRooms(List<RoomCreateDTO> dtos) {
         if (dtos == null || dtos.isEmpty()) {

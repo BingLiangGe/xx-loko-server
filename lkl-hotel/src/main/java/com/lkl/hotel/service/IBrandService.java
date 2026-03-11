@@ -1,7 +1,6 @@
 package com.lkl.hotel.service;
 
 import java.util.List;
-
 import com.lkl.hotel.domain.Brand;
 import com.lkl.hotel.domain.DTO.BrandDto;
 
@@ -30,6 +29,15 @@ public interface IBrandService
      * @return 品牌
      */
     public BrandDto selectBrandById(Long id);
+    
+    /**
+     * 检查名称是否唯一
+     * 
+     * @param id 品牌Id，可为空
+     * @param name 品牌名称
+     * @return 是否唯一
+     */
+    public boolean checkNameUnique(Long id, String name);
 
     /**
      * 新增品牌

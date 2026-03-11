@@ -31,6 +31,14 @@ public interface BrandMapper {
 	 * @return 品牌
 	 */
 	public BrandDto selectBrandById(Long id);
+	
+	/**
+	 * 根据名称查询品牌
+	 * 
+	 * @param name 品牌名称
+	 * @return 品牌列表
+	 */
+	public List<Brand> selectBrandByName(String name);
 
 	/**
 	 * 新增品牌

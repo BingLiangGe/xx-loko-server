@@ -6,6 +6,7 @@ import com.lkl.hotel.domain.DTO.BrandDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.lkl.hotel.mapper.BrandMapper;
+import com.lkl.common.constant.UserConstants;
 import com.lkl.hotel.domain.Brand;
 import com.lkl.hotel.service.IBrandService;
 
@@ -28,6 +29,23 @@ public class BrandServiceImpl implements IBrandService {
 	@Override
 	public BrandDto selectBrandById(Long id) {
 		return brandMapper.selectBrandById(id);
+	}
+
+	@Override
+	public boolean checkNameUnique(Long id, String name) {
+		List<Brand> list = brandMapper.selectBrandByName(name);
+		if (list == null || list.isEmpty()) {
+			return UserConstants.UNIQUE;
+		} else if (id == null) {
+			return UserConstants.NOT_UNIQUE;
+		} else {
+			for (Brand b : list) {
+				if (!b.getId().equals(id)) {
+					return UserConstants.NOT_UNIQUE;
+				}
+			}
+		}
+		return UserConstants.UNIQUE;
 	}
 
 	@Override

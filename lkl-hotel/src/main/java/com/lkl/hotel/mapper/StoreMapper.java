@@ -2,10 +2,12 @@ package com.lkl.hotel.mapper;
 
 import java.util.List;
 
-import com.lkl.hotel.domain.Store;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
+
+import com.lkl.hotel.domain.Store;
+import com.lkl.hotel.domain.DTO.StoreDto;
 
 /**
  * 门店Mapper接口
@@ -22,15 +24,19 @@ public interface StoreMapper {
     @Update("update h_store set baseIdCustomer=#{baseIdCustomer} where id=#{id}")
     Integer updateStoreBaseIdCustomer(@Param("baseIdCustomer") String baseIdCustomer, @Param("id") Long id);
 
-
     @Update("update h_store set baseIdFloor=#{baseIdFloor} where id=#{id}")
     Integer updateStoreBaseIdFloor(@Param("baseIdFloor") String baseIdFloor, @Param("id") Long id);
-
 
     @Update("update h_store set baseIdBuild=#{baseIdBuild} where id=#{id}")
     Integer updateStoreBaseIdBuild(@Param("baseIdBuild") String baseIdBuild, @Param("id") Long id);
 
-
+    /**
+     * 查询门店列表
+     *
+     * @param store 门店
+     * @return 门店集合
+     */
+    public List<StoreDto> selectStoreDtoList(Store store);
 
     /**
      * 查询门店
@@ -38,7 +44,16 @@ public interface StoreMapper {
      * @param id 门店主键
      * @return 门店
      */
-    public Store selectStoreById(Long id);
+    public StoreDto selectStoreDtoById(Long id);
+
+    /**
+     * 根据名称查询品牌下的门店
+     *
+     * @param brandId 品牌Id
+     * @param name 门店名称
+     * @return 门店列表
+     */
+    public List<Store> selectStoreByName(@Param("brandId") Long brandId, @Param("name") String name);
 
     /**
      * 查询门店列表
@@ -47,6 +62,14 @@ public interface StoreMapper {
      * @return 门店集合
      */
     public List<Store> selectStoreList(Store store);
+
+    /**
+     * 查询门店
+     *
+     * @param id 门店主键
+     * @return 门店
+     */
+    public Store selectStoreById(Long id);
 
     /**
      * 新增门店
