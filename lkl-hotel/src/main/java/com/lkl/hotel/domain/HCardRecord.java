@@ -105,6 +105,16 @@ public class HCardRecord extends BaseEntity {
 
     private String buildArr;
 
+    private String macValue;
+
+
+    public String getMacValue() {
+        return macValue;
+    }
+
+    public void setMacValue(String macValue) {
+        this.macValue = macValue;
+    }
 
     public String getFloorArr() {
         return floorArr;

@@ -28,6 +28,10 @@ public interface RoomMapper {
     @Select("select baseId from h_room where id=#{id}")
     String getRoomBaseId(@Param("id") Long id);
 
+    @Select("select id from  h_room where device_id=#{macValue}")
+    Long getRoomByMacValue(@Param("macValue") String macValue);
+
+
 
     /**
      * 查询房间

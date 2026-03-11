@@ -482,7 +482,14 @@ public class LockUtil2 {
         return sb.toString();
     }
 
-    public static String subHour(String date1, Integer minute) throws Exception {
+    /**
+     *
+     * @param date1 yyyy-MM-dd HH:mm:ss
+     * @param hour 小时
+     * @return yyyy-MM-dd HH:mm:ss
+     * @throws Exception
+     */
+    public static String subHour(String date1, Integer hour) throws Exception {
 
         SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
@@ -493,12 +500,11 @@ public class LockUtil2 {
         Calendar c3 = Calendar.getInstance();
         c1.setTime(updateDate);//要判断的日期
         c2.setTime(updateDate);//初始日期
-        c3.setTime(updateDate);//也给初始日期 把分钟加五
-        c3.add(Calendar.HOUR, minute);
-        c2.add(Calendar.HOUR, -minute);//减去五分钟
+        c3.setTime(updateDate);//也给初始日期
+        c3.add(Calendar.HOUR, hour);
+        c2.add(Calendar.HOUR, -hour);//减
 
         Date date = c2.getTime();
-//        System.out.println(df.format(date));
 
         return df.format(date);
     }
@@ -580,6 +586,12 @@ public class LockUtil2 {
 
     }
 
+    /**
+     *
+     * @param timeStr yyyy-MM-dd HH:mm:ss
+     * @return 返回12位 UTC 时间
+     * @throws Exception
+     */
     public static String getUTCDateTime(String timeStr) throws Exception {
 
         // 1. UTC 时间字符串

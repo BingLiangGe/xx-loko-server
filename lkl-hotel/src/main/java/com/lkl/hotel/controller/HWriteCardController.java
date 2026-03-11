@@ -36,6 +36,7 @@ import com.lkl.common.enums.BusinessType;
 import com.lkl.common.utils.poi.ExcelUtil;
 import com.lkl.common.core.page.TableDataInfo;
 
+import static com.lkl.common.core.domain.AjaxResult.error;
 import static com.lkl.common.utils.lock.LockUtil2.getUTCDateTime;
 import static com.lkl.common.utils.lock.LockUtil2.getUTCTime;
 
@@ -626,38 +627,6 @@ public class HWriteCardController extends BaseController {
             cmdStr = header + body + pwd + crcStr;
 
 
-//            String build_num = "01";
-//            String floor_num = "0000";
-////            String baseId = bId;
-//            String baseId = "12345679";
-//            String function_mode = "07";//07 楼栋普通权限   08=楼栋应急权限
-//            String hotel_uuid = store.getCode();
-//            String macValue = cardNumber;
-//
-//            System.out.println("macValue:" + macValue);
-//            System.out.println("hotel_uuid:" + hotel_uuid);
-//
-//            String dateTime = validTimeStr;
-//
-//            String header = "A4";
-//            String timeUTC = getUTCDateTime(dateTime);//这里拿订单id的截止入住时间去写到卡里去
-//
-////            String timeUTC = getUTCDateTime("2026-02-20 14:00:00");
-////            String messageId = roomService.messageCode(roomId);
-//            String messageId = "123456";//
-//
-//            String body = messageId + timeUTC + build_num + floor_num + baseId  + function_mode;
-//
-//            //生成3字节校验密码
-//            String pwd = LockUtil2.secret(header + body + macValue + hotel_uuid);
-//
-//            byte crc = LockUtil2.calcCrc1(header, body + pwd);
-//            String crcStr = String.format("%02X", crc);
-//
-//
-//            System.out.println("卡号指令：" + header + body + pwd + crcStr);
-//            cmdStr = header + body + pwd + crcStr;
-
 
         }
 
@@ -742,186 +711,13 @@ public class HWriteCardController extends BaseController {
 
         hCardRecord.setId(null);
 
-
-//        Room room = roomService.selectRoomById(roomId);
-//        Store store = storeService.selectStoreById(hotelId);
-//        LiveOrder order = liveOrderService.selectLiveOrderById(orderId);
-
-//        String cType = "04";//默认04
-//        if (hCardRecord.getCardType().contains("应急卡")) {
-//            cType = "03";
-//        }
-
-
-        //baseId
-        //cmd
-        //status
-        //updateBy
-        //cardContent 卡内容（json格式）
-
-        //指令：A4000090698479200000000000000002028CC56D
-
-        //A40000936997F860000000000000000401F4F3A1
-
-        //A40001546997F860000000000000000408C7795A
-
-        //A4000051698D88800000000000000004008EB239
-
-
-        //制通卡的
-        //A4 123456 69ABC90D 01 0002 123456050C
-        //D0816E000000000000000000000002
-        //30000000000000000000000000000003
-
-
-        //制房卡的
-        //A4 000229 69AA6D60 00 0000 69AA37EE 04
-        //0BDCF7FA000000000000000000000002
-        //30000000000000000000000000000003
-
-        //全通卡
-        //A4 123456 69B43480 00 0000 12345678 0A
-        //08F5B75B000000000000000000000002
-
-        //A4 123456 69BC1D80 01 0002 69BC1D80 05
-        //
-
-        //  "A412345669BC1D8001000269BC1D8005",
-        //                    "0E6BC343000000000000000000000002",
-        //                    "30000000000000000000000000000003"
-
-
 //        String cmdStr = null;
 
         //这里生产指令 begin
 
-        try {
 
-            String bId = "";
-//            if (hCardRecord.getBaseId().contains("否")) {
-//                //从数据库拿
-//                bId = roomMapper.getRoomBaseId(roomId);
-//                if (bId == null) {
-//                    bId = getUTCTime();
-//                    roomMapper.updateRoomBaseId(bId, roomId);
-//                }
-//            } else {
-//                //=是  用UTC时间
-//                bId = getUTCTime();
-//
-//                //更新数据库
-//                roomMapper.updateRoomBaseId(bId, roomId);
-//
-//            }
-
-
-            //制作楼层卡
-//            String build_num = "01";
-//            String floor_num = "0002";
-////            String baseId = bId;
-//            String baseId = "12345678";
-//            String function_mode = "05";//04 客户卡单开普通权限   03=应急权限，04=普通权限
-//            String hotel_uuid = "000000000002";
-//            String macValue = "00006815066C";
-//
-//            System.out.println("macValue:" + macValue);
-//            System.out.println("hotel_uuid:" + hotel_uuid);
-//
-//            String dateTime = validTimeStr;
-//
-//            String header = "A4";
-//            String timeUTC = getUTCDateTime(dateTime);//这里拿订单id的截止入住时间去写到卡里去
-//
-////            String timeUTC = getUTCDateTime("2026-02-20 14:00:00");
-////            String messageId = roomService.messageCode(roomId);
-//            String messageId = "123456";//
-//
-//            String body = messageId + timeUTC + build_num + floor_num + baseId  + function_mode;
-//
-//            //生成3字节校验密码
-//            String pwd = LockUtil2.secret(header + body + macValue + hotel_uuid);
-//
-//            byte crc = LockUtil2.calcCrc1(header, body + pwd);
-//            String crcStr = String.format("%02X", crc);
-//
-//
-//            System.out.println("卡号指令：" + header + body + pwd + crcStr);
-//            cmdStr = header + body + pwd + crcStr;
-
-
-            //制作全通卡
-//            String build_num = "FF";
-//            String floor_num = "FFFF";
-////            String baseId = bId;
-//            String baseId = "12345678";
-//            String function_mode = "0A";//04 客户卡单开普通权限   03=应急权限，04=普通权限
-//            String hotel_uuid = "000000000002";
-//            String macValue = "00006815066C";
-//
-//            System.out.println("macValue:" + macValue);
-//            System.out.println("hotel_uuid:" + hotel_uuid);
-//
-//            String dateTime = validTimeStr;
-//
-//            String header = "A4";
-//            String timeUTC = getUTCDateTime(dateTime);//这里拿订单id的截止入住时间去写到卡里去
-//
-////            String timeUTC = getUTCDateTime("2026-02-20 14:00:00");
-////            String messageId = roomService.messageCode(roomId);
-//            String messageId = "123456";//
-//
-//            String body = messageId + timeUTC + build_num + floor_num + baseId  + function_mode;
-//
-//            //生成3字节校验密码
-//            String pwd = LockUtil2.secret(header + body + macValue + hotel_uuid);
-//
-//            byte crc = LockUtil2.calcCrc1(header, body + pwd);
-//            String crcStr = String.format("%02X", crc);
-//
-//
-//            System.out.println("卡号指令：" + header + body + pwd + crcStr);
-//            cmdStr = header + body + pwd + crcStr;
-
-
-            //制作楼栋卡
-
-//            String build_num = "01";
-//            String floor_num = "0000";
-////            String baseId = bId;
-//            String baseId = "12345678";
-//            String function_mode = "07";//07 楼栋普通权限   08=楼栋应急权限
-//            String hotel_uuid = "000000000002";
-//            String macValue = "00006815066C";
-//
-//            System.out.println("macValue:" + macValue);
-//            System.out.println("hotel_uuid:" + hotel_uuid);
-//
-//            String dateTime = validTimeStr;
-//
-//            String header = "A4";
-//            String timeUTC = getUTCDateTime(dateTime);//这里拿订单id的截止入住时间去写到卡里去
-//
-////            String timeUTC = getUTCDateTime("2026-02-20 14:00:00");
-////            String messageId = roomService.messageCode(roomId);
-//            String messageId = "123456";//
-//
-//            String body = messageId + timeUTC + build_num + floor_num + baseId  + function_mode;
-//
-//            //生成3字节校验密码
-//            String pwd = LockUtil2.secret(header + body + macValue + hotel_uuid);
-//
-//            byte crc = LockUtil2.calcCrc1(header, body + pwd);
-//            String crcStr = String.format("%02X", crc);
-//
-//
-//            System.out.println("卡号指令：" + header + body + pwd + crcStr);
-//            cmdStr = header + body + pwd + crcStr;
-
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return error("发卡指令错误");
-
+        if (cmdStr.length() != 40) {
+            return error("参数错误，请检查长度！");
         }
 
 
@@ -1024,19 +820,6 @@ public class HWriteCardController extends BaseController {
         try {
 
             String bId = "";
-//            if (hCardRecord.getBaseId().contains("否")) {
-//                //从数据库拿
-//                bId = roomMapper.getRoomBaseId(roomId);
-//                if (bId == null) {
-//                    bId = getUTCTime();
-//                    roomMapper.updateRoomBaseId(bId, roomId);
-//                }
-//            } else {
-//                //=是  用UTC时间
-//                bId = getUTCTime();
-//                //更新数据库
-//                roomMapper.updateRoomBaseId(bId, roomId);
-//            }
 
             if (hCardRecord.getBaseId().contains("否")) {
                 if (store.getBaseIdCustomer() == null) {
