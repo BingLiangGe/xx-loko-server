@@ -3,6 +3,7 @@ package com.lkl.hotel.controller;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.lkl.common.core.domain.AjaxResult;
+import com.lkl.common.core.domain.ResultResponse;
 import com.lkl.common.core.domain.entity.SysUser;
 import com.lkl.common.core.domain.model.LoginUser;
 import com.lkl.common.utils.DateUtils;
@@ -34,7 +35,7 @@ import static com.lkl.common.utils.lock.LockUtil2.getUTCTime;
  */
 
 @RestController
-@RequestMapping("/api/")
+//@RequestMapping("/api/")
 public class publicController {
 
     @Autowired
@@ -60,8 +61,8 @@ public class publicController {
 
 
     //制作通卡
-    @PostMapping("/card/general")
-    public AjaxResult generalCard(@Validated @RequestBody HCardRecord hCardRecord) throws Exception {
+    @PostMapping("/api/card/general")
+    public ResultResponse generalCard( @RequestBody HCardRecord hCardRecord) throws Exception {
 
 
         //选楼层请求的参数
@@ -69,7 +70,7 @@ public class publicController {
         //floor     1-1,1-5,1-27,1-29  系统自动排序，去重
         //validTimeStr   2026-03-28 00:00:00
         //permission 普通卡
-        //hotelCode  酒店店标识（000000000002） 12位
+        //hotelId  酒店id
         //cardNumber 卡号（0000BEF13C6D）12位
         //deleteCard 是否作废 false/true
 
@@ -79,7 +80,7 @@ public class publicController {
         //build     4,1  系统自动排序，去重
         //validTimeStr   2026-03-28 00:00:00
         //permission 普通卡
-        //hotelCode  酒店店标识（000000000002） 12位
+        //hotelId  酒店id
         //cardNumber 卡号（0000BEF13C6D）12位
         //deleteCard 是否作废 false/true
 
@@ -88,7 +89,7 @@ public class publicController {
         //cardType  全通卡
         //validTimeStr   2026-03-28 00:00:00
         //permission 普通卡
-        //hotelCode  酒店店标识（000000000002） 12位
+        //hotelId  酒店id
         //cardNumber 卡号（0000BEF13C6D）12位
         //deleteCard 是否作废 false/true
 
@@ -117,7 +118,7 @@ public class publicController {
 
         Store store = storeService.selectStoreById(hotelId);
         if (store == null) {
-            return error("酒店配置有误！");
+            return new ResultResponse(400, "酒店配置有误");
         }
 
 
@@ -214,7 +215,7 @@ public class publicController {
 
 
             if (buildList.size() != 1) {
-                return error("只能制作单栋楼层卡！");
+                return new ResultResponse(400, "只能制作单栋楼层卡!");
             }
 
             List<Integer> list1 = new ArrayList<>();
@@ -434,7 +435,7 @@ public class publicController {
         hCardRecord.setId(null);
 
         if (cmdStr.length() != 40) {
-            return error("参数错误，请检查长度！");
+            return new ResultResponse(400, "参数错误，请检查长度！");
         }
 
         //按照文档上，标准的写卡命令是40位，固定的
@@ -472,22 +473,20 @@ public class publicController {
         hCardRecord.setCardContent(jsonObject.toString());
         hCardRecord.setCmd(cmdStr);
 
-        LoginUser loginUser = getLoginUser();
-        SysUser user = loginUser.getUser();
-
-
-        hCardRecord.setUpdateBy(user.getUserName());
+//        LoginUser loginUser = getLoginUser();
+//        SysUser user = loginUser.getUser();
+//        hCardRecord.setUpdateBy(user.getUserName());
 
         cardRecordService.insertHCardRecord(hCardRecord);
 
 
-        return success(jsonObject);
+        return new ResultResponse(200, "success", jsonObject);
     }
 
 
     //制作房卡
-    @PostMapping("card/room")
-    public AjaxResult generalRoom(@Validated @RequestBody HCardRecord hCardRecord) throws ParseException {
+    @PostMapping("/api/card/room")
+    public ResultResponse generalRoom( @RequestBody HCardRecord hCardRecord) throws Exception {
 
 
         //validTimeStr   2026-03-28 00:00:00
@@ -508,20 +507,28 @@ public class publicController {
         String cardNumber = hCardRecord.getCardNumber();
         String permission = hCardRecord.getPermission();
         Boolean deleteCard = hCardRecord.getDeleteCard();
-        String macValue = hCardRecord.getMacValue();
+
+        //这里改成根据房间号去写 根据酒店id 查询房间号，如果有多个房间号，提示异常，不能让程序报错
+        String roomName = hCardRecord.getRoomName();
+
+
+        Integer roomCount = roomMapper.getRoomCount(roomName);
+        if (roomCount != 1) {
+            return new ResultResponse(400, "房间号不存在或存在多个房间号！");
+        }
 
 
         hCardRecord.setId(null);
 
-        Long roomId = roomMapper.getRoomByMacValue(macValue);
+        Long roomId = roomMapper.getRoomIdByNumAndStoreId(roomName, hotelId);
         if (roomId == null) {
-            return error("设备不存在");
+            return new ResultResponse(400, "房间号不存在");
         }
 
         Room room = roomService.selectRoomById(roomId);
         Store store = storeService.selectStoreById(hotelId);
         if (store == null) {
-            return error("酒店不存在");
+            return new ResultResponse(400, "酒店不存在");
         }
 
 
@@ -530,7 +537,7 @@ public class publicController {
         String baseId = "";
         String function_mode = "";//04 客户卡单开普通权限   03=应急权限，04=普通权限
         String hotel_uuid = store.getCode();
-        macValue = room.getDeviceId();
+        String macValue = room.getDeviceId(); //这里是设备mac 地址
 
 
         function_mode = "04";//默认04
@@ -548,7 +555,7 @@ public class publicController {
                 if (store.getBaseIdCustomer() == null) {
                     baseId = getUTCDateTime(df.format(new Date()));//当前时间
                     storeMapper.updateStoreBaseIdCustomer(baseId, store.getId());
-                }else{
+                } else {
                     baseId = store.getBaseIdCustomer();
                 }
             } else {
@@ -584,12 +591,12 @@ public class publicController {
 
         } catch (Exception e) {
             e.printStackTrace();
-            return error("发卡指令错误");
+            return new ResultResponse(400, "发卡指令错误");
 
         }
 
         if (cmdStr.length() != 40) {
-            return error("参数有误！请检查长度");
+            return new ResultResponse(400, "参数有误！请检查长度");
         }
 
 
@@ -627,40 +634,55 @@ public class publicController {
         hCardRecord.setCmd(cmdStr);
         hCardRecord.setCardNumber(cardNumber);
 
-        LoginUser loginUser = getLoginUser();
-        SysUser user = loginUser.getUser();
-
-
-        hCardRecord.setUpdateBy(user.getUserName());
+//        LoginUser loginUser = getLoginUser();
+//        SysUser user = loginUser.getUser();
+//        hCardRecord.setUpdateBy(user.getUserName());
 
         cardRecordService.insertHCardRecord(hCardRecord);
 
-        return success(jsonObject);
+        return new ResultResponse(200, "success", jsonObject);
     }
 
     //开锁指令（A4）
-    @PostMapping("/open/lock")
-    public AjaxResult openLockCmd(@Validated @RequestBody HCardRecord hCardRecord) throws Exception {
+    @PostMapping("/api/open/lock")
+    public ResultResponse openLockCmd( @RequestBody HCardRecord hCardRecord) throws Exception {
 
 
         //hotelId
         //macValue 设备MAC地址（长度：12位）
 
-        String macValue = hCardRecord.getMacValue();
+//        String macValue = hCardRecord.getMacValue();
         Long hotelId = hCardRecord.getHotelId();
+        String roomName = hCardRecord.getRoomName();
+        String permission = hCardRecord.getPermission();
 
-        Long roomId = roomMapper.getRoomByMacValue(macValue);
-        if (roomId == null) {
-            return error("设备不存在");
+
+        Integer roomCount = roomMapper.getRoomCount(roomName);
+        if (roomCount != 1) {
+            return new ResultResponse(400, "房间号不存在或存在多个房间号！");
         }
 
+
+        Long roomId = roomMapper.getRoomIdByNumAndStoreId(roomName, hotelId);
+        if (roomId == null) {
+            return new ResultResponse(400, "房间号不存在");
+        }
+
+        Room room = roomService.selectRoomById(roomId);
         Store store = storeService.selectStoreById(hotelId);
 
-
+        String macValue = room.getDeviceId();
         String build_num = "00";
         String floor_num = "0000";
         String baseId = "00000000";
         String function_mode = "02";
+
+        if (permission.contains("普通")) {
+            function_mode = "02";
+        }
+        if (permission.contains("应急")) {
+            function_mode = "01";
+        }
         String hotel_uuid = store.getCode();
 
 
@@ -681,8 +703,16 @@ public class publicController {
         System.out.println("指令：" + header + body + pwd + crcStr);
         String cmd = header + body + pwd + crcStr;
 
-        return success(cmd);
+        return new ResultResponse(200, "success", cmd);
     }
+
+
+
+
+
+
+
+
 
 
     public static String reverseBinary(String binary) {

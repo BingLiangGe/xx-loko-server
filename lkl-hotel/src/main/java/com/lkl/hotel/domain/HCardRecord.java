@@ -107,6 +107,16 @@ public class HCardRecord extends BaseEntity {
 
     private String macValue;
 
+    private String roomName;
+
+
+    public String getRoomName() {
+        return roomName;
+    }
+
+    public void setRoomName(String roomName) {
+        this.roomName = roomName;
+    }
 
     public String getMacValue() {
         return macValue;

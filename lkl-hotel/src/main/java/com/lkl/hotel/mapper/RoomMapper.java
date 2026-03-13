@@ -31,6 +31,11 @@ public interface RoomMapper {
     @Select("select id from  h_room where device_id=#{macValue}")
     Long getRoomByMacValue(@Param("macValue") String macValue);
 
+    @Select("select id from  h_room where num=#{num} and store_id=#{storeId}")
+    Long getRoomIdByNumAndStoreId(@Param("num") String num, @Param("storeId") Long storeId);
+
+    @Select("select count(id) from h_room where num=#{num}")
+    Integer getRoomCount(@Param("num") String num);
 
 
     /**
