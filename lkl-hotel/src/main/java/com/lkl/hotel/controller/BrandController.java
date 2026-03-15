@@ -96,11 +96,11 @@ public class BrandController extends BaseController {
 	@Log(title = "品牌", businessType = BusinessType.INSERT)
 	@PostMapping
 	public AjaxResult add(@RequestBody BrandDto brand) {
-		if (StringUtils.isEmpty(brand.getName()) || brand.getStatus() == null || StringUtils.isEmpty(brand.getManager())
-				|| StringUtils.isEmpty(brand.getPhone()) || StringUtils.isEmpty(brand.getLoginName())
-				|| StringUtils.isEmpty(brand.getPassword())) {
-			return error("品牌数据不完整");
-		}
+//		if (StringUtils.isEmpty(brand.getName()) || brand.getStatus() == null || StringUtils.isEmpty(brand.getManager())
+//				|| StringUtils.isEmpty(brand.getPhone()) || StringUtils.isEmpty(brand.getLoginName())
+//				|| StringUtils.isEmpty(brand.getPassword())) {
+//			return error("品牌数据不完整");
+//		}
 		
 		Brand b = new Brand();
 		b.setName(StringUtils.trim(brand.getName()));
@@ -113,39 +113,39 @@ public class BrandController extends BaseController {
 			return error("品牌名称已存在");
 		}
 
-		SysUser u = new SysUser();
-		u.setUserName(StringUtils.trim(brand.getLoginName()));
-		u.setPhonenumber(StringUtils.trim(brand.getPhone()));
+//		SysUser u = new SysUser();
+//		u.setUserName(StringUtils.trim(brand.getLoginName()));
+//		u.setPhonenumber(StringUtils.trim(brand.getPhone()));
+//
+//		unique = userService.checkPhoneUnique(u);
+//		if (!unique) {
+//			return error("手机号码已存在");
+//		}
 
-		unique = userService.checkPhoneUnique(u);
-		if (!unique) {
-			return error("手机号码已存在");
-		}
-
-		unique = userService.checkUserNameUnique(u);
-		if (!unique) {
-			return error("登录名已存在");
-		}
-
-		SysRole role = roleService.getBrandManagerRole();
-		if (role == null) {
-			return error("品牌管理员角色不存在");
-		}
+//		unique = userService.checkUserNameUnique(u);
+//		if (!unique) {
+//			return error("登录名已存在");
+//		}
+//
+//		SysRole role = roleService.getBrandManagerRole();
+//		if (role == null) {
+//			return error("品牌管理员角色不存在");
+//		}
 
 		b.setDelFlag(0);
 		b.setCreateBy(getUsername());
 		b.setCreateTime(DateUtils.getNowDate());
 		int result = brandService.insertBrand(b);
 
-		u.setNickName(StringUtils.trim(brand.getManager()));
-		u.setPassword(StringUtils.trim(brand.getPassword()));
-		u.setUserType(UserConstants.USER_TYPE_HOTEL);
-		u.setRoleIds(new Long[] { role.getRoleId() });
-		u.setCreateBy(SecurityUtils.getLoginUser().getUsername());
-		u.setCreateTime(DateUtils.getNowDate());
-		u.setBrandId(b.getId());
-		u.setManager(UserConstants.DEFAULT_MANAGER);
-		userService.insertUser(u);
+//		u.setNickName(StringUtils.trim(brand.getManager()));
+//		u.setPassword(StringUtils.trim(brand.getPassword()));
+//		u.setUserType(UserConstants.USER_TYPE_HOTEL);
+//		u.setRoleIds(new Long[] { role.getRoleId() });
+//		u.setCreateBy(SecurityUtils.getLoginUser().getUsername());
+//		u.setCreateTime(DateUtils.getNowDate());
+//		u.setBrandId(b.getId());
+//		u.setManager(UserConstants.DEFAULT_MANAGER);
+//		userService.insertUser(u);
 		
 		//TODO 后期加入事务
 
@@ -159,12 +159,12 @@ public class BrandController extends BaseController {
 	@Log(title = "品牌", businessType = BusinessType.UPDATE)
 	@PutMapping
 	public AjaxResult edit(@RequestBody BrandDto brand) {
-		if (brand.getId() == null || StringUtils.isEmpty(brand.getName()) || brand.getStatus() == null
-				|| brand.getManagerId() == null || StringUtils.isEmpty(brand.getManager())
-				|| StringUtils.isEmpty(brand.getPhone()) || StringUtils.isEmpty(brand.getLoginName())) {
-			return error("品牌数据不完整");
-		}
-		
+//		if (brand.getId() == null || StringUtils.isEmpty(brand.getName()) || brand.getStatus() == null
+//				|| brand.getManagerId() == null || StringUtils.isEmpty(brand.getManager())
+//				|| StringUtils.isEmpty(brand.getPhone()) || StringUtils.isEmpty(brand.getLoginName())) {
+//			return error("品牌数据不完整");
+//		}
+//
 		Brand b = new Brand();
 		b.setId(brand.getId());
 		b.setName(StringUtils.trim(brand.getName()));
@@ -177,33 +177,33 @@ public class BrandController extends BaseController {
 			return error("品牌名称已存在");
 		}
 
-		SysUser u = new SysUser();
-		u.setUserId(brand.getManagerId());
-		u.setUserName(StringUtils.trim(brand.getLoginName()));
-		u.setPhonenumber(StringUtils.trim(brand.getPhone()));
-
-		unique = userService.checkPhoneUnique(u);
-		if (!unique) {
-			return error("手机号码已存在");
-		}
-
-		unique = userService.checkUserNameUnique(u);
-		if (!unique) {
-			return error("登录名已存在");
-		}
-
-		u.setNickName(StringUtils.trim(brand.getManager()));
-		if (StringUtils.isNotEmpty(brand.getPassword())) {
-			u.setPassword(SecurityUtils.encryptPassword(StringUtils.trim(brand.getPassword())));
-		}
-
-		SysUser du = userService.selectUserById(brand.getManagerId());
-		if (!u.getNickName().equals(du.getNickName()) || !u.getPhonenumber().equals(du.getPhonenumber())
-				|| !u.getUserName().endsWith(du.getUserName()) || StringUtils.isNotEmpty(u.getPassword())) {
-			u.setUpdateBy(getUsername());
-			u.setUpdateTime(DateUtils.getNowDate());
-			userService.updateUserProfile(u);
-		}
+//		SysUser u = new SysUser();
+//		u.setUserId(brand.getManagerId());
+//		u.setUserName(StringUtils.trim(brand.getLoginName()));
+//		u.setPhonenumber(StringUtils.trim(brand.getPhone()));
+//
+//		unique = userService.checkPhoneUnique(u);
+//		if (!unique) {
+//			return error("手机号码已存在");
+//		}
+//
+//		unique = userService.checkUserNameUnique(u);
+//		if (!unique) {
+//			return error("登录名已存在");
+//		}
+//
+//		u.setNickName(StringUtils.trim(brand.getManager()));
+//		if (StringUtils.isNotEmpty(brand.getPassword())) {
+//			u.setPassword(SecurityUtils.encryptPassword(StringUtils.trim(brand.getPassword())));
+//		}
+//
+//		SysUser du = userService.selectUserById(brand.getManagerId());
+//		if (!u.getNickName().equals(du.getNickName()) || !u.getPhonenumber().equals(du.getPhonenumber())
+//				|| !u.getUserName().endsWith(du.getUserName()) || StringUtils.isNotEmpty(u.getPassword())) {
+//			u.setUpdateBy(getUsername());
+//			u.setUpdateTime(DateUtils.getNowDate());
+//			userService.updateUserProfile(u);
+//		}
 
 		b.setUpdateBy(getUsername());
 		b.setUpdateTime(DateUtils.getNowDate());

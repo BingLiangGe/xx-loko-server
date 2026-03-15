@@ -37,7 +37,7 @@ public class LockLogController extends BaseController {
     /**
      * 查询日志记录列表
      */
-    @PreAuthorize("@ss.hasPermi('system:log:list')")
+//    @PreAuthorize("@ss.hasPermi('system:log:list')")
     @GetMapping("/list")
     public TableDataInfo list(LockLog lockLog) {
         startPage();
@@ -48,7 +48,7 @@ public class LockLogController extends BaseController {
     /**
      * 导出日志记录列表
      */
-    @PreAuthorize("@ss.hasPermi('system:log:export')")
+//    @PreAuthorize("@ss.hasPermi('system:log:export')")
     @Log(title = "日志记录", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, LockLog lockLog) {
@@ -60,7 +60,7 @@ public class LockLogController extends BaseController {
     /**
      * 获取日志记录详细信息
      */
-    @PreAuthorize("@ss.hasPermi('system:log:query')")
+//    @PreAuthorize("@ss.hasPermi('system:log:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         return success(lockLogService.selectLockLogById(id));
@@ -69,7 +69,7 @@ public class LockLogController extends BaseController {
     /**
      * 新增日志记录
      */
-    @PreAuthorize("@ss.hasPermi('system:log:add')")
+//    @PreAuthorize("@ss.hasPermi('system:log:add')")
     @Log(title = "日志记录", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody LockLog lockLog) {
@@ -79,7 +79,7 @@ public class LockLogController extends BaseController {
     /**
      * 修改日志记录
      */
-    @PreAuthorize("@ss.hasPermi('system:log:edit')")
+//    @PreAuthorize("@ss.hasPermi('system:log:edit')")
     @Log(title = "日志记录", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody LockLog lockLog) {
@@ -89,7 +89,7 @@ public class LockLogController extends BaseController {
     /**
      * 删除日志记录
      */
-    @PreAuthorize("@ss.hasPermi('system:log:remove')")
+//    @PreAuthorize("@ss.hasPermi('system:log:remove')")
     @Log(title = "日志记录", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {

@@ -82,7 +82,7 @@ public class HWriteCardController extends BaseController {
     /**
      * 查询酒店写卡器列表
      */
-    @PreAuthorize("@ss.hasPermi('system:card:list')")
+//    @PreAuthorize("@ss.hasPermi('system:card:list')")
     @GetMapping("/list")
     public TableDataInfo list(HWriteCard hWriteCard) {
         startPage();

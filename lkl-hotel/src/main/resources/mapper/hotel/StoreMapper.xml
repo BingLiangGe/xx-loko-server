@@ -68,6 +68,8 @@
         s.customer_phone,
         s.email,
         s.remark,
+        s.isEntranceGuard, s.isElevator, s.isFitness, s.isLaundry,s.cardSector,
+        s.cardSectorPwd,s.baseIdGeneral,s.baseIdCustomer,s.baseIdFloor,s.baseIdBuild,
         u.user_id AS manager_id,
         u.nick_name AS manager,
         u.phonenumber AS phone,

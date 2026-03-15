@@ -38,7 +38,7 @@ public class HCardRecordController extends BaseController
     /**
      * 查询酒店制卡记录列表
      */
-    @PreAuthorize("@ss.hasPermi('system:record:list')")
+//    @PreAuthorize("@ss.hasPermi('system:record:list')")
     @GetMapping("/list")
     public TableDataInfo list(HCardRecord hCardRecord)
     {
@@ -50,7 +50,7 @@ public class HCardRecordController extends BaseController
     /**
      * 导出酒店制卡记录列表
      */
-    @PreAuthorize("@ss.hasPermi('system:record:export')")
+//    @PreAuthorize("@ss.hasPermi('system:record:export')")
     @Log(title = "酒店制卡记录", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, HCardRecord hCardRecord)
@@ -63,7 +63,7 @@ public class HCardRecordController extends BaseController
     /**
      * 获取酒店制卡记录详细信息
      */
-    @PreAuthorize("@ss.hasPermi('system:record:query')")
+//    @PreAuthorize("@ss.hasPermi('system:record:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -73,7 +73,7 @@ public class HCardRecordController extends BaseController
     /**
      * 新增酒店制卡记录
      */
-    @PreAuthorize("@ss.hasPermi('system:record:add')")
+//    @PreAuthorize("@ss.hasPermi('system:record:add')")
     @Log(title = "酒店制卡记录", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody HCardRecord hCardRecord)
@@ -84,7 +84,7 @@ public class HCardRecordController extends BaseController
     /**
      * 修改酒店制卡记录
      */
-    @PreAuthorize("@ss.hasPermi('system:record:edit')")
+//    @PreAuthorize("@ss.hasPermi('system:record:edit')")
     @Log(title = "酒店制卡记录", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody HCardRecord hCardRecord)
@@ -95,7 +95,7 @@ public class HCardRecordController extends BaseController
     /**
      * 删除酒店制卡记录
      */
-    @PreAuthorize("@ss.hasPermi('system:record:remove')")
+//    @PreAuthorize("@ss.hasPermi('system:record:remove')")
     @Log(title = "酒店制卡记录", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

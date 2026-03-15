@@ -37,7 +37,7 @@ public class EvaluateController extends BaseController
     /**
      * 查询酒店评价列表
      */
-    @PreAuthorize("@ss.hasPermi('hotel:evaluate:list')")
+//    @PreAuthorize("@ss.hasPermi('hotel:evaluate:list')")
     @GetMapping("/list")
     public TableDataInfo list(Evaluate evaluate)
     {
@@ -49,7 +49,7 @@ public class EvaluateController extends BaseController
     /**
      * 导出酒店评价列表
      */
-    @PreAuthorize("@ss.hasPermi('hotel:evaluate:export')")
+//    @PreAuthorize("@ss.hasPermi('hotel:evaluate:export')")
     @Log(title = "酒店评价", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, Evaluate evaluate)
@@ -62,7 +62,7 @@ public class EvaluateController extends BaseController
     /**
      * 获取酒店评价详细信息
      */
-    @PreAuthorize("@ss.hasPermi('hotel:evaluate:query')")
+//    @PreAuthorize("@ss.hasPermi('hotel:evaluate:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -72,7 +72,7 @@ public class EvaluateController extends BaseController
     /**
      * 新增酒店评价
      */
-    @PreAuthorize("@ss.hasPermi('hotel:evaluate:add')")
+//    @PreAuthorize("@ss.hasPermi('hotel:evaluate:add')")
     @Log(title = "酒店评价", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody Evaluate evaluate)
@@ -83,7 +83,7 @@ public class EvaluateController extends BaseController
     /**
      * 修改酒店评价
      */
-    @PreAuthorize("@ss.hasPermi('hotel:evaluate:edit')")
+//    @PreAuthorize("@ss.hasPermi('hotel:evaluate:edit')")
     @Log(title = "酒店评价", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody Evaluate evaluate)
@@ -94,7 +94,7 @@ public class EvaluateController extends BaseController
     /**
      * 删除酒店评价
      */
-    @PreAuthorize("@ss.hasPermi('hotel:evaluate:remove')")
+//    @PreAuthorize("@ss.hasPermi('hotel:evaluate:remove')")
     @Log(title = "酒店评价", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

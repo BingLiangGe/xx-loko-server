@@ -102,51 +102,51 @@ public class StoreController extends BaseController {
 	@Log(title = "门店", businessType = BusinessType.INSERT)
 	@PostMapping
 	public AjaxResult add(@RequestBody StoreDto store) {
-		if (store.getBrandId() == null || StringUtils.isEmpty(store.getName()) || store.getStatus() == null
-				|| StringUtils.isEmpty(store.getManager()) || StringUtils.isEmpty(store.getPhone())
-				|| StringUtils.isEmpty(store.getLoginName()) || StringUtils.isEmpty(store.getPassword())) {
-			return error("门店数据不完整");
-		}
+//		if (store.getBrandId() == null || StringUtils.isEmpty(store.getName()) || store.getStatus() == null
+//				|| StringUtils.isEmpty(store.getManager()) || StringUtils.isEmpty(store.getPhone())
+//				|| StringUtils.isEmpty(store.getLoginName()) || StringUtils.isEmpty(store.getPassword())) {
+//			return error("门店数据不完整");
+//		}
 
 		boolean unique = storeService.checkNameUnique(store.getBrandId(), null, store.getName());
 		if (!unique) {
-			return error("品牌名称已存在");
+			return error("名称已存在");
 		}
 
-		SysUser u = new SysUser();
-		u.setUserName(StringUtils.trim(store.getLoginName()));
-		u.setPhonenumber(StringUtils.trim(store.getPhone()));
+//		SysUser u = new SysUser();
+//		u.setUserName(StringUtils.trim(store.getLoginName()));
+//		u.setPhonenumber(StringUtils.trim(store.getPhone()));
 
-		unique = userService.checkPhoneUnique(u);
-		if (!unique) {
-			return error("手机号码已存在");
-		}
+//		unique = userService.checkPhoneUnique(u);
+//		if (!unique) {
+//			return error("手机号码已存在");
+//		}
 
-		unique = userService.checkUserNameUnique(u);
-		if (!unique) {
-			return error("登录名已存在");
-		}
+//		unique = userService.checkUserNameUnique(u);
+//		if (!unique) {
+//			return error("登录名已存在");
+//		}
 
-		SysRole role = roleService.getStoreManagerRole();
-		if (role == null) {
-			return error("门店管理员角色不存在");
-		}
+//		SysRole role = roleService.getStoreManagerRole();
+//		if (role == null) {
+//			return error("门店管理员角色不存在");
+//		}
 
 		store.setDelFlag(0);
 		store.setCreateBy(getUsername());
 		store.setCreateTime(DateUtils.getNowDate());
 		int result = storeService.insertStore(store);
 
-		u.setNickName(StringUtils.trim(store.getManager()));
-		u.setPassword(StringUtils.trim(store.getPassword()));
-		u.setUserType(UserConstants.USER_TYPE_HOTEL);
-		u.setRoleIds(new Long[] { role.getRoleId() });
-		u.setCreateBy(SecurityUtils.getLoginUser().getUsername());
-		u.setCreateTime(DateUtils.getNowDate());
-		u.setBrandId(store.getBrandId());
-		u.setStoreId(store.getId());
-		u.setManager(UserConstants.DEFAULT_MANAGER);
-		userService.insertUser(u);
+//		u.setNickName(StringUtils.trim(store.getManager()));
+//		u.setPassword(StringUtils.trim(store.getPassword()));
+//		u.setUserType(UserConstants.USER_TYPE_HOTEL);
+//		u.setRoleIds(new Long[] { role.getRoleId() });
+//		u.setCreateBy(SecurityUtils.getLoginUser().getUsername());
+//		u.setCreateTime(DateUtils.getNowDate());
+//		u.setBrandId(store.getBrandId());
+//		u.setStoreId(store.getId());
+//		u.setManager(UserConstants.DEFAULT_MANAGER);
+//		userService.insertUser(u);
 
 		// TODO 后期加入事务
 
@@ -171,44 +171,44 @@ public class StoreController extends BaseController {
 	@Log(title = "门店", businessType = BusinessType.UPDATE)
 	@PutMapping
 	public AjaxResult edit(@RequestBody StoreDto store) {
-		if (store.getId() == null || store.getBrandId() == null || StringUtils.isEmpty(store.getName())
-				|| store.getStatus() == null || store.getManagerId() == null || StringUtils.isEmpty(store.getManager())
-				|| StringUtils.isEmpty(store.getPhone()) || StringUtils.isEmpty(store.getLoginName())) {
-			return error("门店数据不完整");
-		}
+//		if (store.getId() == null || store.getBrandId() == null || StringUtils.isEmpty(store.getName())
+//				|| store.getStatus() == null || store.getManagerId() == null || StringUtils.isEmpty(store.getManager())
+//				|| StringUtils.isEmpty(store.getPhone()) || StringUtils.isEmpty(store.getLoginName())) {
+//			return error("门店数据不完整");
+//		}
 
 		boolean unique = storeService.checkNameUnique(store.getBrandId(), store.getId(), store.getName());
 		if (!unique) {
 			return error("门店名称已存在");
 		}
 
-		SysUser u = new SysUser();
-		u.setUserId(store.getManagerId());
-		u.setUserName(StringUtils.trim(store.getLoginName()));
-		u.setPhonenumber(StringUtils.trim(store.getPhone()));
+//		SysUser u = new SysUser();
+//		u.setUserId(store.getManagerId());
+//		u.setUserName(StringUtils.trim(store.getLoginName()));
+//		u.setPhonenumber(StringUtils.trim(store.getPhone()));
+//
+//		unique = userService.checkPhoneUnique(u);
+//		if (!unique) {
+//			return error("手机号码已存在");
+//		}
+//
+//		unique = userService.checkUserNameUnique(u);
+//		if (!unique) {
+//			return error("登录名已存在");
+//		}
 
-		unique = userService.checkPhoneUnique(u);
-		if (!unique) {
-			return error("手机号码已存在");
-		}
-
-		unique = userService.checkUserNameUnique(u);
-		if (!unique) {
-			return error("登录名已存在");
-		}
-
-		u.setNickName(StringUtils.trim(store.getManager()));
-		if (StringUtils.isNotEmpty(store.getPassword())) {
-			u.setPassword(SecurityUtils.encryptPassword(StringUtils.trim(store.getPassword())));
-		}
-
-		SysUser du = userService.selectUserById(store.getManagerId());
-		if (!u.getNickName().equals(du.getNickName()) || !u.getPhonenumber().equals(du.getPhonenumber())
-				|| !u.getUserName().endsWith(du.getUserName()) || StringUtils.isNotEmpty(u.getPassword())) {
-			u.setUpdateBy(getUsername());
-			u.setUpdateTime(DateUtils.getNowDate());
-			userService.updateUserProfile(u);
-		}
+//		u.setNickName(StringUtils.trim(store.getManager()));
+//		if (StringUtils.isNotEmpty(store.getPassword())) {
+//			u.setPassword(SecurityUtils.encryptPassword(StringUtils.trim(store.getPassword())));
+//		}
+//
+//		SysUser du = userService.selectUserById(store.getManagerId());
+//		if (!u.getNickName().equals(du.getNickName()) || !u.getPhonenumber().equals(du.getPhonenumber())
+//				|| !u.getUserName().endsWith(du.getUserName()) || StringUtils.isNotEmpty(u.getPassword())) {
+//			u.setUpdateBy(getUsername());
+//			u.setUpdateTime(DateUtils.getNowDate());
+//			userService.updateUserProfile(u);
+//		}
 
 		store.setUpdateBy(getUsername());
 		store.setUpdateTime(DateUtils.getNowDate());
