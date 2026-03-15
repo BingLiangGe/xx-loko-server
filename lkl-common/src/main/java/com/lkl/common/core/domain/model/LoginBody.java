@@ -2,7 +2,7 @@ package com.lkl.common.core.domain.model;
 
 /**
  * 用户登录对象
- * 
+ *
  * @author ruoyi
  */
 public class LoginBody
@@ -26,6 +26,11 @@ public class LoginBody
      * 唯一标识
      */
     private String uuid;
+
+    /**
+     * 端类型：tech-技术端 hotel-酒店端
+     */
+    private String appType;
 
     public String getUsername()
     {
@@ -65,5 +70,15 @@ public class LoginBody
     public void setUuid(String uuid)
     {
         this.uuid = uuid;
+    }
+
+    public String getAppType()
+    {
+        return appType;
+    }
+
+    public void setAppType(String appType)
+    {
+        this.appType = appType;
     }
 }

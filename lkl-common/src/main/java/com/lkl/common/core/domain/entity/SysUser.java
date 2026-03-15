@@ -101,6 +101,21 @@ public class SysUser extends BaseEntity {
 	/** 是否是默认管理员（0是、1否） */
 	private Integer manager;
 
+	/** 主身份标识：tech-技术人员 hotel-酒店方 */
+	private String mainIdentity;
+
+	/** 门店ID数组（用于数据权限分配） */
+	private Long[] storeIds;
+
+	/** 品牌ID数组（用于数据权限分配） */
+	private Long[] brandIds;
+
+	/** 用户门店权限列表（用于展示） */
+	private List<Object> userStores;
+
+	/** 用户ID列表（用于数据权限查询） */
+	private List<Long> userIds;
+
 	public SysUser() {
 
 	}
@@ -329,5 +344,103 @@ public class SysUser extends BaseEntity {
 
 	public void setManager(Integer manager) {
 		this.manager = manager;
+	}
+
+	public String getMainIdentity() {
+		return mainIdentity;
+	}
+
+	public void setMainIdentity(String mainIdentity) {
+		this.mainIdentity = mainIdentity;
+	}
+
+	/**
+	 * 获取用户主身份类型
+	 * 根据角色自动判断：技术端角色返回tech，酒店端角色返回hotel
+	 * 如果是混合角色，则优先使用手动设置的mainIdentity
+	 */
+	public String computeMainIdentity() {
+		// 如果手动设置了主身份，使用手动设置的值
+		if (mainIdentity != null && !mainIdentity.isEmpty()) {
+			return mainIdentity;
+		}
+
+		// 根据角色自动判断
+		if (roles != null && !roles.isEmpty()) {
+			boolean hasTechRole = false;
+			boolean hasHotelRole = false;
+
+			for (SysRole role : roles) {
+				String roleKey = role.getRoleKey();
+				// 技术端角色
+				if ("sys".equals(roleKey) || "tech".equals(roleKey) || "admin".equals(roleKey)) {
+					hasTechRole = true;
+				}
+				// 酒店端角色
+				else if ("h_brand".equals(roleKey) || "h_store".equals(roleKey) ||
+						"h_actor".equals(roleKey) || "brand_admin".equals(roleKey) ||
+						"store_manager".equals(roleKey) || "store_staff".equals(roleKey)) {
+					hasHotelRole = true;
+				}
+			}
+
+			// 混合角色：返回用户手动选择的身份
+			// 单一角色：根据角色类型返回
+			if (hasTechRole && hasHotelRole) {
+				return mainIdentity != null ? mainIdentity : "hotel"; // 默认酒店端
+			} else if (hasTechRole) {
+				return "tech";
+			} else if (hasHotelRole) {
+				return "hotel";
+			}
+		}
+
+		return "tech"; // 默认技术端
+	}
+
+	/**
+	 * 判断是否是技术端用户
+	 */
+	public boolean isTechUser() {
+		return "tech".equals(computeMainIdentity());
+	}
+
+	/**
+	 * 判断是否是酒店端用户
+	 */
+	public boolean isHotelUser() {
+		return "hotel".equals(computeMainIdentity());
+	}
+
+	public Long[] getStoreIds() {
+		return storeIds;
+	}
+
+	public void setStoreIds(Long[] storeIds) {
+		this.storeIds = storeIds;
+	}
+
+	public Long[] getBrandIds() {
+		return brandIds;
+	}
+
+	public void setBrandIds(Long[] brandIds) {
+		this.brandIds = brandIds;
+	}
+
+	public List<Object> getUserStores() {
+		return userStores;
+	}
+
+	public void setUserStores(List<Object> userStores) {
+		this.userStores = userStores;
+	}
+
+	public List<Long> getUserIds() {
+		return userIds;
+	}
+
+	public void setUserIds(List<Long> userIds) {
+		this.userIds = userIds;
 	}
 }

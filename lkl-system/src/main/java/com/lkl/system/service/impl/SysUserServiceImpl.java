@@ -79,6 +79,18 @@ public class SysUserServiceImpl implements ISysUserService
     }
 
     /**
+     * 根据用户ID列表查询用户
+     *
+     * @param user 用户信息（包含userIds）
+     * @return 用户信息集合
+     */
+    @Override
+    public List<SysUser> selectUserListByUserIds(SysUser user)
+    {
+        return userMapper.selectUserListByUserIds(user);
+    }
+
+    /**
      * 根据条件分页查询已分配用户角色列表
      * 
      * @param user 用户信息
@@ -143,6 +155,23 @@ public class SysUserServiceImpl implements ISysUserService
             return StringUtils.EMPTY;
         }
         return list.stream().map(SysRole::getRoleName).collect(Collectors.joining(","));
+    }
+
+    /**
+     * 查询用户角色key列表
+     *
+     * @param userId 用户ID
+     * @return 角色key列表
+     */
+    @Override
+    public List<String> selectUserRoleKeys(Long userId)
+    {
+        List<SysRole> roles = roleMapper.selectRolePermissionByUserId(userId);
+        if (CollectionUtils.isEmpty(roles))
+        {
+            return new ArrayList<>();
+        }
+        return roles.stream().map(SysRole::getRoleKey).collect(Collectors.toList());
     }
 
     /**

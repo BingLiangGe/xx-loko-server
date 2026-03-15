@@ -169,6 +169,34 @@ public class SysRoleController extends BaseController
     }
 
     /**
+     * 查询门店管理员角色列表（用于酒店端新增员工选择店长）
+     */
+    @GetMapping("/list/storeManager")
+    public AjaxResult listStoreManagerRoles()
+    {
+        SysRole role = new SysRole();
+        role.setRoleType(4); // 门店管理员
+        role.setStatus("0");
+        role.setScopeFlat(false);
+        List<SysRole> list = roleService.selectRoleList(role);
+        return success(list);
+    }
+
+    /**
+     * 查询店员角色列表（用于酒店端新增员工选择店员）
+     */
+    @GetMapping("/list/storeStaff")
+    public AjaxResult listStoreStaffRoles()
+    {
+        SysRole role = new SysRole();
+        role.setRoleType(5); // 店员
+        role.setStatus("0");
+        role.setScopeFlat(false);
+        List<SysRole> list = roleService.selectRoleList(role);
+        return success(list);
+    }
+
+    /**
      * 删除角色
      */
     @PreAuthorize("@ss.hasPermi('system:role:remove')")

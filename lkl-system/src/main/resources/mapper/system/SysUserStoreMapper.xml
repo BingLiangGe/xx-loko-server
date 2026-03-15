@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.system.mapper.SysUserStoreMapper">
+
+    <resultMap type="com.lkl.common.core.domain.entity.SysUserStore" id="SysUserStoreResult">
+        <id     property="id"         column="id"         />
+        <result property="userId"     column="user_id"     />
+        <result property="brandId"    column="brand_id"    />
+        <result property="storeId"    column="store_id"    />
+        <result property="dataType"   column="data_type"   />
+        <result property="createBy"   column="create_by"   />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy"   column="update_by"   />
+        <result property="updateTime" column="update_time" />
+        <!-- 关联查询的字段 -->
+        <result property="brandName"  column="brand_name"  />
+        <result property="storeName"  column="store_name"  />
+        <result property="userName"   column="user_name"   />
+    </resultMap>
+
+    <!-- 查询用户门店权限 -->
+    <select id="selectUserStoreById" parameterType="Long" resultMap="SysUserStoreResult">
+        SELECT s.id, s.user_id, s.brand_id, s.store_id, s.data_type,
+               s.create_by, s.create_time, s.update_by, s.update_time,
+               b.name as brand_name, h.name as store_name, u.nick_name as user_name
+        FROM sys_user_store s
+        LEFT JOIN h_brand b ON s.brand_id = b.id
+        LEFT JOIN h_store h ON s.store_id = h.id
+        LEFT JOIN sys_user u ON s.user_id = u.user_id
+        WHERE s.id = #{id}
+    </select>
+
+    <!-- 查询用户门店权限列表 -->
+    <select id="selectUserStoreList" parameterType="com.lkl.common.core.domain.entity.SysUserStore" resultMap="SysUserStoreResult">
+        SELECT s.id, s.user_id, s.brand_id, s.store_id, s.data_type,
+               s.create_by, s.create_time, s.update_by, s.update_time,
+               b.name as brand_name, h.name as store_name, u.nick_name as user_name
+        FROM sys_user_store s
+        LEFT JOIN h_brand b ON s.brand_id = b.id
+        LEFT JOIN h_store h ON s.store_id = h.id
+        LEFT JOIN sys_user u ON s.user_id = u.user_id
+        <where>
+            <if test="userId != null">
+                AND s.user_id = #{userId}
+            </if>
+            <if test="brandId != null">
+                AND s.brand_id = #{brandId}
+            </if>
+            <if test="storeId != null">
+                AND s.store_id = #{storeId}
+            </if>
+            <if test="dataType != null">
+                AND s.data_type = #{dataType}
+            </if>
+        </where>
+        ORDER BY s.create_time DESC
+    </select>
+
+    <!-- 根据用户ID查询用户门店权限列表 -->
+    <select id="selectUserStoreListByUserId" parameterType="Long" resultMap="SysUserStoreResult">
+        SELECT s.id, s.user_id, s.brand_id, s.store_id, s.data_type,
+               s.create_by, s.create_time, s.update_by, s.update_time,
+               b.name as brand_name, h.name as store_name, u.nick_name as user_name
+        FROM sys_user_store s
+        LEFT JOIN h_brand b ON s.brand_id = b.id
+        LEFT JOIN h_store h ON s.store_id = h.id
+        LEFT JOIN sys_user u ON s.user_id = u.user_id
+        WHERE s.user_id = #{userId}
+        ORDER BY s.create_time DESC
+    </select>
+
+    <!-- 根据用户ID查询品牌权限列表 -->
+    <select id="selectBrandIdsByUserId" parameterType="Long" resultType="Long">
+        SELECT brand_id FROM sys_user_store
+        WHERE user_id = #{userId} AND brand_id IS NOT NULL AND data_type = 1
+    </select>
+
+    <!-- 根据用户ID查询门店权限列表 -->
+    <select id="selectStoreIdsByUserId" parameterType="Long" resultType="Long">
+        SELECT store_id FROM sys_user_store
+        WHERE user_id = #{userId} AND store_id IS NOT NULL AND data_type = 2
+    </select>
+
+    <!-- 新增用户门店权限 -->
+    <insert id="insertUserStore" parameterType="com.lkl.common.core.domain.entity.SysUserStore" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user_store
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="brandId != null">brand_id,</if>
+            <if test="storeId != null">store_id,</if>
+            <if test="dataType != null">data_type,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="brandId != null">#{brandId},</if>
+            <if test="storeId != null">#{storeId},</if>
+            <if test="dataType != null">#{dataType},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <!-- 批量新增用户门店权限 -->
+    <insert id="batchInsertUserStore" parameterType="java.util.List">
+        INSERT INTO sys_user_store (user_id, brand_id, store_id, data_type, create_by, create_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.userId}, #{item.brandId}, #{item.storeId}, #{item.dataType}, #{item.createBy}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <!-- 修改用户门店权限 -->
+    <update id="updateUserStore" parameterType="com.lkl.common.core.domain.entity.SysUserStore">
+        UPDATE sys_user_store
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="brandId != null">brand_id = #{brandId},</if>
+            <if test="storeId != null">store_id = #{storeId},</if>
+            <if test="dataType != null">data_type = #{dataType},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除用户门店权限 -->
+    <delete id="deleteUserStoreById" parameterType="Long">
+        DELETE FROM sys_user_store WHERE id = #{id}
+    </delete>
+
+    <!-- 批量删除用户门店权限 -->
+    <delete id="deleteUserStoreByIds" parameterType="Long">
+        DELETE FROM sys_user_store WHERE id IN
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 根据用户ID删除用户门店权限 -->
+    <delete id="deleteUserStoreByUserId" parameterType="Long">
+        DELETE FROM sys_user_store WHERE user_id = #{userId}
+    </delete>
+
+    <!-- 检查用户是否拥有全部数据权限 -->
+    <select id="checkUserHasAllDataScope" parameterType="Long" resultType="int">
+        SELECT COUNT(1) FROM sys_user_store
+        WHERE user_id = #{userId} AND brand_id IS NULL AND store_id IS NULL AND data_type = 1
+    </select>
+
+    <!-- 根据门店ID查询有该门店权限的用户ID列表 -->
+    <select id="selectUserIdsByStoreId" parameterType="Long" resultType="Long">
+        SELECT DISTINCT user_id FROM sys_user_store
+        WHERE store_id = #{storeId} AND data_type = 2
+    </select>
+
+</mapper>

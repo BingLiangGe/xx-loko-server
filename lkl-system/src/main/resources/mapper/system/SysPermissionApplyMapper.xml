@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lkl.system.mapper.SysPermissionApplyMapper">
+
+    <resultMap type="com.lkl.common.core.domain.entity.SysPermissionApply" id="SysPermissionApplyResult">
+        <id     property="id"               column="id"               />
+        <result property="applyUserId"      column="apply_user_id"    />
+        <result property="applyUserName"    column="apply_user_name"  />
+        <result property="applyType"        column="apply_type"       />
+        <result property="targetBrandId"    column="target_brand_id"  />
+        <result property="targetBrandName"  column="target_brand_name"/>
+        <result property="targetStoreId"    column="target_store_id"  />
+        <result property="targetStoreName"  column="target_store_name"/>
+        <result property="applyReason"      column="apply_reason"     />
+        <result property="status"           column="status"           />
+        <result property="approveBy"        column="approve_by"       />
+        <result property="approveByName"    column="approve_by_name"  />
+        <result property="approveTime"      column="approve_time"     />
+        <result property="approveReason"    column="approve_reason"   />
+        <result property="createBy"         column="create_by"        />
+        <result property="createTime"       column="create_time"      />
+        <result property="updateBy"         column="update_by"        />
+        <result property="updateTime"       column="update_time"      />
+        <result property="remark"           column="remark"           />
+    </resultMap>
+
+    <!-- 查询权限申请 -->
+    <select id="selectPermissionApplyById" parameterType="Long" resultMap="SysPermissionApplyResult">
+        SELECT id, apply_user_id, apply_user_name, apply_type,
+               target_brand_id, target_brand_name, target_store_id, target_store_name,
+               apply_reason, status, approve_by, approve_by_name, approve_time, approve_reason,
+               create_by, create_time, update_by, update_time, remark
+        FROM sys_permission_apply
+        WHERE id = #{id}
+    </select>
+
+    <!-- 查询权限申请列表 -->
+    <select id="selectPermissionApplyList" parameterType="com.lkl.common.core.domain.entity.SysPermissionApply" resultMap="SysPermissionApplyResult">
+        SELECT id, apply_user_id, apply_user_name, apply_type,
+               target_brand_id, target_brand_name, target_store_id, target_store_name,
+               apply_reason, status, approve_by, approve_by_name, approve_time, approve_reason,
+               create_by, create_time, update_by, update_time, remark
+        FROM sys_permission_apply
+        <where>
+            <if test="applyUserId != null">
+                AND apply_user_id = #{applyUserId}
+            </if>
+            <if test="applyUserName != null and applyUserName != ''">
+                AND apply_user_name like concat('%', #{applyUserName}, '%')
+            </if>
+            <if test="applyType != null and applyType != ''">
+                AND apply_type = #{applyType}
+            </if>
+            <if test="targetBrandId != null">
+                AND target_brand_id = #{targetBrandId}
+            </if>
+            <if test="targetStoreId != null">
+                AND target_store_id = #{targetStoreId}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据申请人ID查询权限申请列表 -->
+    <select id="selectPermissionApplyByApplyUserId" parameterType="Long" resultMap="SysPermissionApplyResult">
+        SELECT id, apply_user_id, apply_user_name, apply_type,
+               target_brand_id, target_brand_name, target_store_id, target_store_name,
+               apply_reason, status, approve_by, approve_by_name, approve_time, approve_reason,
+               create_by, create_time, update_by, update_time, remark
+        FROM sys_permission_apply
+        WHERE apply_user_id = #{applyUserId}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询待审批的权限申请列表 -->
+    <select id="selectPendingPermissionApplyList" parameterType="com.lkl.common.core.domain.entity.SysPermissionApply" resultMap="SysPermissionApplyResult">
+        SELECT id, apply_user_id, apply_user_name, apply_type,
+               target_brand_id, target_brand_name, target_store_id, target_store_name,
+               apply_reason, status, approve_by, approve_by_name, approve_time, approve_reason,
+               create_by, create_time, update_by, update_time, remark
+        FROM sys_permission_apply
+        WHERE status = 0
+        <if test="targetBrandId != null">
+            AND target_brand_id = #{targetBrandId}
+        </if>
+        ORDER BY create_time ASC
+    </select>
+
+    <!-- 新增权限申请 -->
+    <insert id="insertPermissionApply" parameterType="com.lkl.common.core.domain.entity.SysPermissionApply" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_permission_apply
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="applyUserId != null">apply_user_id,</if>
+            <if test="applyUserName != null">apply_user_name,</if>
+            <if test="applyType != null">apply_type,</if>
+            <if test="targetBrandId != null">target_brand_id,</if>
+            <if test="targetBrandName != null">target_brand_name,</if>
+            <if test="targetStoreId != null">target_store_id,</if>
+            <if test="targetStoreName != null">target_store_name,</if>
+            <if test="applyReason != null">apply_reason,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="applyUserId != null">#{applyUserId},</if>
+            <if test="applyUserName != null">#{applyUserName},</if>
+            <if test="applyType != null">#{applyType},</if>
+            <if test="targetBrandId != null">#{targetBrandId},</if>
+            <if test="targetBrandName != null">#{targetBrandName},</if>
+            <if test="targetStoreId != null">#{targetStoreId},</if>
+            <if test="targetStoreName != null">#{targetStoreName},</if>
+            <if test="applyReason != null">#{applyReason},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <!-- 修改权限申请 -->
+    <update id="updatePermissionApply" parameterType="com.lkl.common.core.domain.entity.SysPermissionApply">
+        UPDATE sys_permission_apply
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="applyUserId != null">apply_user_id = #{applyUserId},</if>
+            <if test="applyUserName != null">apply_user_name = #{applyUserName},</if>
+            <if test="applyType != null">apply_type = #{applyType},</if>
+            <if test="targetBrandId != null">target_brand_id = #{targetBrandId},</if>
+            <if test="targetBrandName != null">target_brand_name = #{targetBrandName},</if>
+            <if test="targetStoreId != null">target_store_id = #{targetStoreId},</if>
+            <if test="targetStoreName != null">target_store_name = #{targetStoreName},</if>
+            <if test="applyReason != null">apply_reason = #{applyReason},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="approveBy != null">approve_by = #{approveBy},</if>
+            <if test="approveByName != null">approve_by_name = #{approveByName},</if>
+            <if test="approveTime != null">approve_time = #{approveTime},</if>
+            <if test="approveReason != null">approve_reason = #{approveReason},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除权限申请 -->
+    <delete id="deletePermissionApplyById" parameterType="Long">
+        DELETE FROM sys_permission_apply WHERE id = #{id}
+    </delete>
+
+    <!-- 批量删除权限申请 -->
+    <delete id="deletePermissionApplyByIds" parameterType="Long">
+        DELETE FROM sys_permission_apply WHERE id IN
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

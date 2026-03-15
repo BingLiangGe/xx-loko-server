@@ -8,7 +8,7 @@ spring:
             master:
                 url: jdbc:mysql://47.106.197.206:3306/locklink?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
                 username: root
-                password: qazZXC
+                password: 1qaz@ZXCV
 #                url: jdbc:mysql://localhost:3306/locklink?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
 #                username: root
 #                password: 123456

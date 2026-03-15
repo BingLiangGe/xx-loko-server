@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 
 /**
  * 数据权限过滤注解
- * 
+ *
  * @author ruoyi
  */
 @Target(ElementType.METHOD)
@@ -30,4 +30,14 @@ public @interface DataScope
      * 权限字符（用于多个角色匹配符合要求的权限）默认根据权限注解@ss获取，多个权限用逗号分隔开来
      */
     public String permission() default "";
+
+    /**
+     * 品牌表的别名（用于酒店管理系统数据权限）
+     */
+    public String brandAlias() default "";
+
+    /**
+     * 门店表的别名（用于酒店管理系统数据权限）
+     */
+    public String storeAlias() default "";
 }

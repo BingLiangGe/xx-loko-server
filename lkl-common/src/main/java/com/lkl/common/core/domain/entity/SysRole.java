@@ -61,8 +61,25 @@ public class SysRole extends BaseEntity
     /** 部门组（数据权限） */
     private Long[] deptIds;
 
+    /** 角色类型（1：超级管理员 2：技术管理员 3：品牌管理员 4：门店管理员 5：店员） */
+    private Integer roleType;
+
     /** 角色菜单权限 */
     private Set<String> permissions;
+
+    /**
+     * 是否扁平化数据范围（true: 进行数据范围过滤 / false: 不进行数据范围过滤）
+     * 注意：默认行为由 XML 中的逻辑控制，通常建议默认 null 或 true 代表需要过滤
+     */
+    private Boolean scopeFlat=true;
+
+    public Boolean getScopeFlat() {
+        return scopeFlat;
+    }
+
+    public void setScopeFlat(Boolean scopeFlat) {
+        this.scopeFlat = scopeFlat;
+    }
 
     public SysRole()
     {
@@ -207,6 +224,16 @@ public class SysRole extends BaseEntity
     public void setDeptIds(Long[] deptIds)
     {
         this.deptIds = deptIds;
+    }
+
+    public Integer getRoleType()
+    {
+        return roleType;
+    }
+
+    public void setRoleType(Integer roleType)
+    {
+        this.roleType = roleType;
     }
 
     public Set<String> getPermissions()

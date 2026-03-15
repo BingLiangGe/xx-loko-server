@@ -12,11 +12,19 @@ public interface ISysUserService
 {
     /**
      * 根据条件分页查询用户列表
-     * 
+     *
      * @param user 用户信息
      * @return 用户信息集合信息
      */
     public List<SysUser> selectUserList(SysUser user);
+
+    /**
+     * 根据用户ID列表查询用户
+     *
+     * @param user 用户信息（包含userIds）
+     * @return 用户信息集合
+     */
+    public List<SysUser> selectUserListByUserIds(SysUser user);
 
     /**
      * 根据条件分页查询已分配用户角色列表
@@ -52,11 +60,19 @@ public interface ISysUserService
 
     /**
      * 根据用户ID查询用户所属角色组
-     * 
+     *
      * @param userName 用户名
      * @return 结果
      */
     public String selectUserRoleGroup(String userName);
+
+    /**
+     * 根据用户ID查询用户角色key列表
+     *
+     * @param userId 用户ID
+     * @return 角色key列表
+     */
+    public List<String> selectUserRoleKeys(Long userId);
 
     /**
      * 根据用户ID查询用户所属岗位组
