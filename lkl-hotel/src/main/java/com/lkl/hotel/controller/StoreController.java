@@ -3,6 +3,7 @@ package com.lkl.hotel.controller;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import com.lkl.common.utils.lock.LockUtil2;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -136,6 +137,9 @@ public class StoreController extends BaseController {
 		store.setCreateBy(getUsername());
 		store.setCreateTime(DateUtils.getNowDate());
 		int result = storeService.insertStore(store);
+
+
+		store.setCode(LockUtil2.getStoreId());
 
 //		u.setNickName(StringUtils.trim(store.getManager()));
 //		u.setPassword(StringUtils.trim(store.getPassword()));
