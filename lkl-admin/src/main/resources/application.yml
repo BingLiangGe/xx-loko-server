@@ -14,7 +14,7 @@ ruoyi:
   addressEnabled: false
   # 验证码类型 math 数字计算 char 字符验证
   captchaType: math
-  fileAccessUrl: http://47.106.197.206:7002   # ← 替换为你的公网IP或域名
+  fileAccessUrl: http://47.xxxx.197.206:7002   # ← 替换为你的公网IP或域名
 
 # 开发环境配置
 server:
@@ -71,9 +71,9 @@ spring:
   # redis 配置
   redis:
     # 地址
-    host: 124.70.100.200
+    host: xxxxxx
     # 端口，默认为6379
-    port: 6379
+    port: xxx
     # 数据库索引
     database: 5
     # 密码
